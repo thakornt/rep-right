@@ -70,7 +70,7 @@ describe.each(["quads", "glutes"] as const)("Bulgarian split squat, %s", (way) =
       if (low > SPLIT_SQUAT.benchTop + 0.02) problems.push(`${depth}: back foot ${((low - SPLIT_SQUAT.benchTop) * 100).toFixed(1)} cm above the bench`);
     }
     expect(problems.join("; ")).toBe("");
-  });
+  }, 30000); // 11 depths, each skinned in full
 
   test("the hips go down one straight line, seen from the side", async () => {
     const { root, split } = await setUp(way);

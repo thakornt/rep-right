@@ -187,6 +187,7 @@ export const th = {
     rightArm: "แขนขวา",
     withArm: (arm: string, text: string) => `${arm}${text}`,
     grips: "จับคว่ำมือกับหงายมือต่างกันอย่างไร",
+    setup: "จัดท่าก่อนเริ่ม",
     twoHands: "สองมือ",
     oneArm: "แขนเดียว",
   },
