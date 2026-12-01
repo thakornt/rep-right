@@ -15,8 +15,9 @@ describe("English 3D viewer copy", () => {
       expect(en.notice, exercise).toHaveLength(th.notice.length);
       expect(Boolean(en.lowering), exercise).toBe(Boolean(th.lowering));
       expect(en.grips?.length, exercise).toBe(th.grips?.length);
+      expect(en.setup?.length, exercise).toBe(th.setup?.length);
       const text = [...Object.values(en.cues), en.top, en.bottom, en.rising, en.lowering ?? "", ...en.notice];
-      for (const g of en.grips ?? []) text.push(g.label, g.text);
+      for (const g of [...(en.grips ?? []), ...(en.setup ?? [])]) text.push(g.label, g.text);
       for (const line of text) expect(line, exercise).not.toMatch(THAI);
     }
   });

@@ -237,16 +237,22 @@ export function PressViewer({
             </li>
           ))}
         </ul>
-        {content.grips && (
-          <div className="mt-2 flex flex-col gap-3 rounded-2xl bg-raised p-4">
-            <h3 className="text-sm font-semibold">{t.grips}</h3>
-            {content.grips.map((g) => (
-              <div key={g.label} className="text-sm leading-relaxed">
-                <div className="font-semibold">{g.label}</div>
-                <div className="text-fg/90">{g.text}</div>
+        {([
+          [t.setup, content.setup],
+          [t.grips, content.grips],
+        ] as const).map(
+          ([title, notes]) =>
+            notes && (
+              <div key={title} className="mt-2 flex flex-col gap-3 rounded-2xl bg-raised p-4">
+                <h3 className="text-sm font-semibold">{title}</h3>
+                {notes.map((g) => (
+                  <div key={g.label} className="text-sm leading-relaxed">
+                    <div className="font-semibold">{g.label}</div>
+                    <div className="text-fg/90">{g.text}</div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            ),
         )}
       </section>
 
