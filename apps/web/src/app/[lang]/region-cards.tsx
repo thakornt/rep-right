@@ -4,6 +4,8 @@ import { REGIONS, muscleLabel, regionLabel } from "@/lib/exercise-groups";
 import { getLocale } from "@/lib/i18n/server";
 import { MESSAGES } from "@/lib/i18n/messages";
 
+import { PressTilt } from "./press-tilt";
+
 // Background photo per region, in REGIONS order. opacity defaults to 0.55;
 // the legs photo is brighter than the others, so it sits lower to match.
 // Photos: Unsplash License and one supplied by the owner; see public/images/regions/CREDITS.md.
@@ -29,7 +31,7 @@ export async function RegionCards() {
         {REGIONS.map(([region, muscles], i) => {
           const look = LOOKS[i];
           return (
-            <section
+            <PressTilt
               key={region}
               aria-labelledby={`region-${i}`}
               className={`region-card group relative isolate flex min-h-52 flex-col justify-between gap-6 overflow-hidden rounded-[1.75rem] p-5 ${
@@ -66,7 +68,7 @@ export async function RegionCards() {
                   </li>
                 ))}
               </ul>
-            </section>
+            </PressTilt>
           );
         })}
       </div>
