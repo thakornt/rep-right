@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import Script from "next/script";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { getAuthProviders, startLineLogin, type AuthProviders } from "@/lib/api";
 import { signIn, signInFailed, signOut, useAuth } from "@/lib/auth";
+import { parseLastAccount, readLastAccountRaw } from "@/lib/last-account";
 import { useMessages } from "@/lib/i18n/client";
 
 import { Avatar } from "./avatar";
@@ -13,7 +14,7 @@ import { Avatar } from "./avatar";
 const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 
 type GoogleId = {
-  initialize(opts: { client_id: string; callback: (r: { credential: string }) => void }): void;
+  initialize(opts: { client_id: string; login_hint?: string; callback: (r: { credential: string }) => void }): void;
   prompt(listener?: (n: PromptMoment) => void): void;
   disableAutoSelect(): void;
 };
@@ -28,6 +29,7 @@ type GoogleOAuth2 = {
     scope: string;
     ux_mode: "popup";
     select_account?: boolean;
+    login_hint?: string;
     callback: (r: { code?: string; error?: string }) => void;
     error_callback?: (e: { type: string }) => void;
   }): CodeClient;
@@ -41,12 +43,22 @@ declare global {
 
 const LINE_CALLBACK = "/auth/line/callback";
 
+const noSubscribe = () => () => {};
+
 export function AuthPanel() {
   const state = useAuth();
   const [gisReady, setGisReady] = useState(false);
   const [providers, setProviders] = useState<AuthProviders | null>(null);
   const [pending, setPending] = useState<"google" | "line" | null>(null);
   const codeClient = useRef<CodeClient | null>(null);
+  // The same, but straight to the last account: no chooser, no extra confirm.
+  const quickClient = useRef<CodeClient | null>(null);
+  // The account last signed in on this browser (until "Sign out"), and
+  // whether the visitor asked for the full choice instead.
+  // Read on every render (sign-out removes it); null on the server.
+  const lastRaw = useSyncExternalStore(noSubscribe, () => readLastAccountRaw(), () => null);
+  const last = useMemo(() => parseLastAccount(lastRaw), [lastRaw]);
+  const [otherAccount, setOtherAccount] = useState(false);
   const m = useMessages();
   const t = m.auth;
 
@@ -56,42 +68,51 @@ export function AuthPanel() {
     if (signedOut) void getAuthProviders().then(setProviders);
   }, [signedOut]);
 
+  const googleHint = last?.provider === "google" ? last.email : undefined;
+
   useEffect(() => {
     const google = window.google?.accounts;
     if (!gisReady || !google || !clientId || !signedOut || !providers) return;
     if (providers.google_code) {
       // GIS opens Google's account chooser in a popup and returns a one-time
       // code; the API swaps it for a verified ID token.
-      codeClient.current = google.oauth2.initCodeClient({
-        client_id: clientId,
-        scope: "openid email profile",
-        ux_mode: "popup",
-        select_account: true,
-        callback: async (r) => {
-          if (r.code) await signIn({ code: r.code });
-          setPending(null);
-        },
-        error_callback: () => setPending(null), // popup closed or blocked
-      });
+      const client = (hint?: string) =>
+        google.oauth2.initCodeClient({
+          client_id: clientId,
+          scope: "openid email profile",
+          ux_mode: "popup",
+          // With a hint Google goes straight to that account, and closes the
+          // popup by itself when it has nothing to ask.
+          ...(hint ? { login_hint: hint, select_account: false } : { select_account: true }),
+          callback: async (r) => {
+            if (r.code) await signIn({ code: r.code });
+            setPending(null);
+          },
+          error_callback: () => setPending(null), // popup closed or blocked
+        });
+      codeClient.current = client();
+      quickClient.current = googleHint ? client(googleHint) : null;
       return;
     }
     // API without GOOGLE_CLIENT_SECRET: our button opens Google's own
     // account prompt (One Tap), which hands back an ID token directly.
     google.id.initialize({
       client_id: clientId,
+      login_hint: googleHint,
       callback: async ({ credential }) => {
         await signIn({ id_token: credential });
         setPending(null);
       },
     });
-  }, [gisReady, signedOut, providers]);
+  }, [gisReady, signedOut, providers, googleHint]);
 
-  function startGoogle() {
+  function startGoogle(quick = false) {
     const google = window.google?.accounts;
     if (!google) return;
     setPending("google");
-    if (codeClient.current) {
-      codeClient.current.requestCode();
+    const client = quick ? quickClient.current : codeClient.current;
+    if (client) {
+      client.requestCode();
       return;
     }
     google.id.prompt((n) => {
@@ -118,7 +139,40 @@ export function AuthPanel() {
       {state.kind === "checking" && (
         <p className="text-sm text-faint">{state.reconnecting ? m.common.reconnecting : m.common.checkingSignIn}</p>
       )}
-      {state.kind === "signed-out" && (
+      {state.kind === "signed-out" && last && !otherAccount && (
+        <>
+          <div className="flex flex-col items-center gap-1 pb-1 text-center">
+            <h2 className="text-xl font-semibold tracking-tight text-primary">{t.welcomeBack}</h2>
+            <p className="text-sm text-balance text-muted">{t.welcomeBackSubtitle}</p>
+          </div>
+          <SignInButton
+            icon={last.provider === "google" ? <GoogleMark /> : <LineMark />}
+            label={pending ? (pending === "google" ? t.googlePending : t.linePending) : t.continueAs(last.name)}
+            disabled={
+              pending !== null ||
+              (last.provider === "google" ? !gisReady || !providers || !clientId : !providers?.line)
+            }
+            onClick={() => (last.provider === "google" ? startGoogle(true) : startLine())}
+          />
+          <p className="-mt-1 truncate text-center text-xs text-faint">
+            {last.email ? `${t.via[last.provider]} · ${last.email}` : t.via[last.provider]}
+          </p>
+          <button
+            type="button"
+            className="mx-auto h-10 rounded-full px-4 text-sm text-muted underline underline-offset-4 transition-colors hover:text-fg cursor-pointer disabled:opacity-60"
+            disabled={pending !== null}
+            onClick={() => setOtherAccount(true)}
+          >
+            {t.useAnother}
+          </button>
+          {state.error && (
+            <p role="alert" className="text-sm text-danger">
+              {t.errors[state.error]}
+            </p>
+          )}
+        </>
+      )}
+      {state.kind === "signed-out" && (!last || otherAccount) && (
         <>
           <div className="flex flex-col items-center gap-1 pb-1 text-center">
             <h2 className="text-xl font-semibold tracking-tight text-primary">{t.title}</h2>
@@ -128,7 +182,7 @@ export function AuthPanel() {
             icon={<GoogleMark />}
             label={pending === "google" ? t.googlePending : t.google}
             disabled={!gisReady || !providers || !clientId || pending !== null}
-            onClick={startGoogle}
+            onClick={() => startGoogle()}
           />
           {providers?.line && (
             <SignInButton

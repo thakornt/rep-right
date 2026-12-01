@@ -39,7 +39,15 @@ var (
 	// (another tab) whose new token is already in use. The browser's cookie is
 	// probably already the new one, so the caller should not clear it.
 	ErrRefreshRaced = fmt.Errorf("%w: rotated by another request moments ago", ErrInvalidRefreshToken)
-	ErrUserNotFound = errors.New("user not found")
+	// Why a refresh token was refused. Each wraps ErrInvalidRefreshToken, so
+	// callers that only need "signed out" check that; the reason is for logs,
+	// to tell from production data why someone had to sign in again.
+	ErrRefreshNoCookie  = fmt.Errorf("%w: no cookie", ErrInvalidRefreshToken)
+	ErrRefreshUnknown   = fmt.Errorf("%w: unknown token", ErrInvalidRefreshToken)
+	ErrRefreshLoggedOut = fmt.Errorf("%w: signed out", ErrInvalidRefreshToken)
+	ErrRefreshExpired   = fmt.Errorf("%w: expired", ErrInvalidRefreshToken)
+	ErrRefreshReuse     = fmt.Errorf("%w: reuse of a rotated token, all sessions revoked", ErrInvalidRefreshToken)
+	ErrUserNotFound     = errors.New("user not found")
 	// ErrTokenNotFound is returned by TxStore.LockRefreshToken.
 	ErrTokenNotFound = errors.New("refresh token not found")
 )
@@ -275,7 +283,7 @@ func (s *Service) login(ctx context.Context, id Identity) (User, Session, error)
 // which a browser in use does within AccessTokenTTL.
 func (s *Service) Refresh(ctx context.Context, raw string) (Session, error) {
 	if raw == "" {
-		return Session{}, ErrInvalidRefreshToken
+		return Session{}, ErrRefreshNoCookie
 	}
 	now := s.now()
 	newRaw, newHash, err := newRefreshToken()
@@ -284,21 +292,21 @@ func (s *Service) Refresh(ctx context.Context, raw string) (Session, error) {
 	}
 
 	var userID uuid.UUID
-	// rejected/raced are set instead of returning an error so that a reuse
+	// rejected is set instead of returning an error so that a reuse
 	// revocation inside the transaction still commits.
-	rejected, raced := false, false
+	var rejected error
 	err = s.store.InTx(ctx, func(tx TxStore) error {
 		rec, err := tx.LockRefreshToken(ctx, HashRefreshToken(raw))
 		if errors.Is(err, ErrTokenNotFound) {
-			rejected = true
+			rejected = ErrRefreshUnknown
 			return nil
 		}
 		if err != nil {
 			return err
 		}
 		if rec.RevokedAt != nil {
-			if !rec.Replaced { // logged out
-				rejected = true
+			if !rec.Replaced {
+				rejected = ErrRefreshLoggedOut
 				return nil
 			}
 			next, err := tx.LockRefreshTokenByID(ctx, rec.ReplacedBy)
@@ -308,15 +316,15 @@ func (s *Service) Refresh(ctx context.Context, raw string) (Session, error) {
 			case err == nil && next.RevokedAt == nil:
 				rec = next // lost response: carry on and rotate the unused replacement
 			case now.Sub(*rec.RevokedAt) <= ReuseGrace:
-				raced = true
+				rejected = ErrRefreshRaced
 				return nil
 			default:
-				rejected = true
+				rejected = ErrRefreshReuse
 				return tx.RevokeAllForUser(ctx, rec.UserID, now)
 			}
 		}
 		if !now.Before(rec.ExpiresAt) {
-			rejected = true
+			rejected = ErrRefreshExpired
 			return nil
 		}
 		newID, err := tx.InsertRefreshToken(ctx, rec.UserID, newHash, now.Add(RefreshTokenTTL))
@@ -329,11 +337,8 @@ func (s *Service) Refresh(ctx context.Context, raw string) (Session, error) {
 	if err != nil {
 		return Session{}, fmt.Errorf("rotate refresh token: %w", err)
 	}
-	if raced {
-		return Session{}, ErrRefreshRaced
-	}
-	if rejected {
-		return Session{}, ErrInvalidRefreshToken
+	if rejected != nil {
+		return Session{}, rejected
 	}
 	return s.session(userID, newRaw, now)
 }

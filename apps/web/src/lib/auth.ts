@@ -13,9 +13,11 @@ import {
   signInWithLine,
   signOut as apiSignOut,
   updateDisplayName,
+  type Provider,
   type User,
 } from "./api";
 import type { Messages } from "./i18n/messages";
+import { forgetLastAccount, readLastAccount, rememberLastAccount } from "./last-account";
 import { restoreWithRetry } from "./session-restore";
 
 /** Why the last sign-in failed; the page shows it in the visitor's language. */
@@ -40,9 +42,31 @@ function decided() {
 }
 const listeners = new Set<() => void>();
 
-function set(next: AuthState) {
+function set(next: AuthState, provider?: Provider) {
   state = next;
+  if (next.kind === "signed-in") rememberLastAccount(next.user, provider);
   listeners.forEach((l) => l());
+}
+
+/**
+ * Resolves when retrying is worth it again: the user comes back to the app,
+ * the phone gets a connection, or a minute has passed.
+ */
+function untilWorthRetrying(): Promise<void> {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", done);
+      resolve();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") done();
+    };
+    const timer = setTimeout(done, 60_000);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", done);
+  });
 }
 
 function restore() {
@@ -55,17 +79,24 @@ function restore() {
   // Only a 401 on refresh means signed out. While the API cannot answer
   // (asleep, restarting after a deploy, offline) keep "checking" and retry,
   // so a slow server never looks like a lost session.
-  restoreWithRetry({
-    attempt: refreshSession,
-    sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
-    onWaiting: () => settle({ kind: "checking", reconnecting: true }),
-    stop: () => gen !== generation,
-  })
-    .then(async (outcome) => {
+  const attempt = (): Promise<void> =>
+    restoreWithRetry({
+      attempt: refreshSession,
+      sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+      onWaiting: () => settle({ kind: "checking", reconnecting: true }),
+      stop: () => gen !== generation,
+    }).then(async (outcome) => {
       if (outcome === "ok") return settle({ kind: "signed-in", user: await getMe() });
-      settle(outcome === "unavailable" ? { kind: "signed-out", error: "unavailable" } : { kind: "signed-out" });
-    })
-    .catch(() => settle({ kind: "signed-out", error: "unavailable" }));
+      if (outcome === "signed-out") return settle({ kind: "signed-out" });
+      // Someone who was signed in here never sees the sign-in buttons just
+      // because the server is away: keep waiting and try again when they
+      // come back to the app. A first-time visitor gets the buttons and a note.
+      if (gen !== generation) return;
+      if (!readLastAccount()) return settle({ kind: "signed-out", error: "unavailable" });
+      await untilWorthRetrying();
+      if (gen === generation) return attempt();
+    });
+  attempt().catch(() => settle({ kind: "signed-out", error: "unavailable" }));
 }
 
 function subscribe(l: () => void) {
@@ -80,19 +111,19 @@ export function useAuth(): AuthState {
   return useSyncExternalStore(subscribe, () => state, () => serverState);
 }
 
-async function signInWith(attempt: () => Promise<User>) {
+async function signInWith(provider: Provider, attempt: () => Promise<User>) {
   decided();
   try {
-    set({ kind: "signed-in", user: await attempt() });
+    set({ kind: "signed-in", user: await attempt() }, provider);
   } catch {
     set({ kind: "signed-out", error: "failed" });
   }
 }
 
 /** Google's own button gives an ID token; our button gives an authorization code. */
-export const signIn = (proof: { id_token: string } | { code: string }) => signInWith(() => signInWithGoogle(proof));
+export const signIn = (proof: { id_token: string } | { code: string }) => signInWith("google", () => signInWithGoogle(proof));
 
-export const signInLine = (code: string, state: string) => signInWith(() => signInWithLine(code, state));
+export const signInLine = (code: string, state: string) => signInWith("line", () => signInWithLine(code, state));
 
 /** Shows a sign-in error on the home page (e.g. the user cancelled at LINE). */
 export function signInFailed(error: AuthError) {
@@ -100,7 +131,9 @@ export function signInFailed(error: AuthError) {
   set({ kind: "signed-out", error });
 }
 
+/** Ends the session and forgets this browser's last account: the next sign-in starts from the full choice. */
 export async function signOut() {
+  forgetLastAccount();
   await apiSignOut();
   set({ kind: "signed-out" });
 }
@@ -113,5 +146,6 @@ export async function rename(displayName: string) {
 
 export async function deleteAccount() {
   await apiDeleteAccount();
+  forgetLastAccount();
   set({ kind: "signed-out" });
 }
