@@ -12,6 +12,17 @@ const STOP_SHOULDER_ELBOW_WRIST =
   "If you feel a sharp or unusual pain in your shoulder, elbow or wrist, stop right away and talk to a professional.";
 const NOT_EXACT = "Everybody's body is different, so";
 
+const SPLIT_SQUAT_SETUP = [
+  {
+    label: "Find your stance",
+    text: "Sit on the end of a bench (about knee height) and straighten one leg out in front. Where your heel touches the floor is where your front foot goes.",
+  },
+  {
+    label: "Place your feet",
+    text: "Stand up with your front foot on that spot, toes pointing straight ahead, then rest the top of your other foot (the laces) on the bench. Keep your feet a little narrower than hip-width apart side to side, the front foot under your body.",
+  },
+];
+
 const PULL_UP_GRIP_NOTES = [
   {
     label: "Palms away (pull-up)",
@@ -431,6 +442,7 @@ export const PRESS_CONTENT_EN: Record<PressExercise, PressContent> = {
       "Go as deep as your front heel stays down and you stay balanced. If you wobble, set your feet further apart side to side.",
       "If you feel a sharp or unusual pain in your knees, hips or back, stop right away and talk to a professional.",
     ],
+    setup: SPLIT_SQUAT_SETUP,
   },
   splitSquatGlutes: {
     cues: {
@@ -449,6 +461,7 @@ export const PRESS_CONTENT_EN: Record<PressExercise, PressContent> = {
       "Lean only as far as your back stays straight, and go as deep as your front heel stays down and you stay balanced.",
       "If you feel a sharp or unusual pain in your knees, hips or back, stop right away and talk to a professional.",
     ],
+    setup: SPLIT_SQUAT_SETUP,
   },
   squat: {
     cues: {

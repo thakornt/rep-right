@@ -186,6 +186,7 @@ export const en: Messages = {
     rightArm: "Right arm",
     withArm: (arm: string, text: string) => `${arm}: ${text.charAt(0).toLowerCase()}${text.slice(1)}`,
     grips: "Palms away vs palms toward you",
+    setup: "Setting up",
     twoHands: "Two hands",
     oneArm: "One arm",
   },

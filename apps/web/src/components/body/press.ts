@@ -311,6 +311,18 @@ const PULL_UP_GRIP_NOTES = [
   },
 ];
 
+// The Bulgarian split squat's setup, the same for both its ways (owner's clip, 2026-12-01).
+const SPLIT_SQUAT_SETUP = [
+  {
+    label: "หาระยะเท้า",
+    text: "นั่งที่ปลายม้านั่ง (สูงประมาณเข่า) เหยียดขาข้างหนึ่งตรงไปข้างหน้า ส้นเท้าแตะพื้นตรงไหน ตรงนั้นคือที่วางเท้าหน้า",
+  },
+  {
+    label: "วางเท้า",
+    text: "ลุกขึ้นยืนวางเท้าหน้าตรงจุดนั้น ปลายเท้าชี้ตรงไปข้างหน้า แล้ววางหลังเท้าอีกข้าง (ส่วนเชือกผูกรองเท้า) บนม้านั่ง เท้าสองข้างห่างกันด้านข้างแคบกว่าช่วงสะโพกเล็กน้อย ให้เท้าหน้าอยู่ใต้ลำตัว",
+  },
+];
+
 export const PRESS_CONTENT: Record<
   PressExercise,
   {
@@ -321,6 +333,7 @@ export const PRESS_CONTENT: Record<
     lowering?: string;
     notice: string[];
     grips?: { label: string; text: string }[]; // how the lift's grips differ, under the muscles
+    setup?: { label: string; text: string }[]; // how to set up before the first rep, in the same box
   }
 > = {
   pulldownNeutral: {
@@ -717,6 +730,7 @@ export const PRESS_CONTENT: Record<
       "ลงลึกเท่าที่ส้นเท้าหน้ายังติดพื้นและตัวยังทรงตัวได้ ถ้าเซ ให้วางเท้าห่างกันด้านข้างมากขึ้น",
       "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า สะโพก หรือหลัง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
     ],
+    setup: SPLIT_SQUAT_SETUP,
   },
   splitSquatGlutes: {
     cues: {
@@ -735,6 +749,7 @@ export const PRESS_CONTENT: Record<
       "โน้มตัวเท่าที่หลังยังตรง ลงลึกเท่าที่ส้นเท้าหน้ายังติดพื้นและตัวยังทรงตัวได้",
       "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า สะโพก หรือหลัง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
     ],
+    setup: SPLIT_SQUAT_SETUP,
   },
   squat: {
     cues: {
