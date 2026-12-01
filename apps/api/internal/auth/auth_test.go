@@ -152,16 +152,16 @@ func TestRefreshUnknownOrExpired(t *testing.T) {
 	svc, _, clk := newTestService(t)
 	ctx := context.Background()
 
-	if _, err := svc.Refresh(ctx, "never-issued"); !errors.Is(err, ErrInvalidRefreshToken) {
+	if _, err := svc.Refresh(ctx, "never-issued"); !errors.Is(err, ErrRefreshUnknown) {
 		t.Errorf("unknown token: err = %v", err)
 	}
-	if _, err := svc.Refresh(ctx, ""); !errors.Is(err, ErrInvalidRefreshToken) {
+	if _, err := svc.Refresh(ctx, ""); !errors.Is(err, ErrRefreshNoCookie) {
 		t.Errorf("empty token: err = %v", err)
 	}
 
 	_, s, _ := svc.LoginWithGoogle(ctx, "x")
 	clk.advance(30*24*time.Hour + time.Second)
-	if _, err := svc.Refresh(ctx, s.RefreshToken); !errors.Is(err, ErrInvalidRefreshToken) {
+	if _, err := svc.Refresh(ctx, s.RefreshToken); !errors.Is(err, ErrRefreshExpired) {
 		t.Errorf("expired token: err = %v", err)
 	}
 }
@@ -185,8 +185,8 @@ func TestRefreshReuseRevokesAllSessions(t *testing.T) {
 
 	// An attacker replays the stolen, already-rotated token later.
 	clk.advance(time.Hour)
-	if _, err := svc.Refresh(ctx, s1.RefreshToken); !errors.Is(err, ErrInvalidRefreshToken) {
-		t.Fatalf("reuse: err = %v, want ErrInvalidRefreshToken", err)
+	if _, err := svc.Refresh(ctx, s1.RefreshToken); !errors.Is(err, ErrRefreshReuse) {
+		t.Fatalf("reuse: err = %v, want ErrRefreshReuse", err)
 	}
 	if n := st.activeTokens(u.ID); n != 0 {
 		t.Errorf("reuse must revoke every session of the user; %d still active", n)
@@ -296,8 +296,8 @@ func TestRefreshAfterLogoutIsNotTreatedAsReuse(t *testing.T) {
 		t.Fatal(err)
 	}
 	clk.advance(time.Hour)
-	if _, err := svc.Refresh(ctx, s1.RefreshToken); !errors.Is(err, ErrInvalidRefreshToken) {
-		t.Fatalf("err = %v", err)
+	if _, err := svc.Refresh(ctx, s1.RefreshToken); !errors.Is(err, ErrRefreshLoggedOut) {
+		t.Fatalf("err = %v, want ErrRefreshLoggedOut", err)
 	}
 	if st.activeTokens(u.ID) != 1 {
 		t.Error("using a logged-out token must not revoke other devices")
@@ -368,5 +368,15 @@ func TestNewRefreshTokenIsRandomAndHashed(t *testing.T) {
 	}
 	if string(ha) != string(HashRefreshToken(a)) || len(ha) != 32 {
 		t.Error("hash must be the SHA-256 of the raw token")
+	}
+}
+
+// Every refusal is still ErrInvalidRefreshToken (the handler answers 401), and
+// only a race is not: the web retries that one.
+func TestRefreshReasonsAreInvalidRefreshToken(t *testing.T) {
+	for _, err := range []error{ErrRefreshNoCookie, ErrRefreshUnknown, ErrRefreshLoggedOut, ErrRefreshExpired, ErrRefreshReuse, ErrRefreshRaced} {
+		if !errors.Is(err, ErrInvalidRefreshToken) {
+			t.Errorf("%v must wrap ErrInvalidRefreshToken", err)
+		}
 	}
 }

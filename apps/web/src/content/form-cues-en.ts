@@ -14,12 +14,6 @@ import {
   type FormCues,
 } from "./form-cues";
 
-// The Bulgarian split squat's setup, the same for both its ways.
-const SPLIT_SQUAT_SETUP = [
-  "Set your stance: sit on the end of a bench (about knee height) and straighten one leg out in front. Where your heel touches the floor is where your front foot goes.",
-  "Stand up with your front foot on that spot, toes pointing straight ahead, then rest the top of your other foot (the laces) on the bench. Keep your feet a little narrower than hip-width apart side to side, the front foot under your body.",
-];
-
 export const FORM_CUES_EN: Record<string, FormCues> = {
   "barbell-squat": {
     cues: [
@@ -39,9 +33,9 @@ export const FORM_CUES_EN: Record<string, FormCues> = {
   },
   "bulgarian-split-squat": {
     cues: [
-      ...SPLIT_SQUAT_SETUP,
-      "Hold the dumbbells at your sides, body nearly upright, and go almost straight down, letting your front knee travel forward past your toes. Go down until your front thigh is nearly level with the floor, your back knee close to the floor without touching it.",
-      "Push the floor away with your whole front foot, your front knee over your foot and following your toes. Lower slowly, rise faster. Finish your reps, then switch legs.",
+      "Hold the dumbbells at your sides, body nearly upright.",
+      "Go almost straight down, letting your front knee pass your toes, until your front thigh is nearly level.",
+      "Push up through your whole front foot. Finish your reps, then switch legs.",
     ],
     mistakes: ["Front foot too close to the bench, so the front heel lifts on the way down", "Front knee caving in past your foot", "Pushing up with the back leg instead of the front"],
   },
@@ -462,9 +456,9 @@ const WAYS_EN = new Map<Way[], Way[]>([
         label: "Glutes",
         form: {
           cues: [
-            ...SPLIT_SQUAT_SETUP,
-            "Let the dumbbells hang straight down, lean forward with a straight back, and push your hips back as you go down, keeping your front shin nearly upright. Go down until your front thigh is nearly level with the floor, your back knee close to the floor without touching it.",
-            "Push up through your front heel and squeeze your buttocks. Lower slowly, rise faster. Finish your reps, then switch legs.",
+            "Let the dumbbells hang straight down. Lean forward with a straight back.",
+            "Push your hips back as you go down, front shin nearly upright, until your front thigh is nearly level.",
+            "Push up through your front heel and squeeze your buttocks. Finish your reps, then switch legs.",
           ],
           mistakes: ["Rounding your back as you lean", "Front foot too close to the bench, so the knee shoots forward instead of the hips going back", "Pushing up with the back leg instead of the front"],
         },

@@ -1,6 +1,7 @@
 package http
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -86,10 +87,15 @@ func (f *fakeAuth) Refresh(_ context.Context, raw string) (auth.Session, error) 
 	if raw == "raced" {
 		return auth.Session{}, auth.ErrRefreshRaced
 	}
-	if raw != "r1" {
-		return auth.Session{}, auth.ErrInvalidRefreshToken
+	switch raw {
+	case "r1":
+		return f.session("r2"), nil
+	case "":
+		return auth.Session{}, auth.ErrRefreshNoCookie
+	case "expired":
+		return auth.Session{}, auth.ErrRefreshExpired
 	}
-	return f.session("r2"), nil
+	return auth.Session{}, auth.ErrRefreshUnknown
 }
 
 func (f *fakeAuth) Logout(_ context.Context, raw string) error { f.loggedOut = raw; return nil }
@@ -229,6 +235,31 @@ func TestRefreshInvalidClearsCookie(t *testing.T) {
 		if c := refreshCookieOf(t, w); c.MaxAge >= 0 || c.Value != "" {
 			t.Errorf("cookie should be cleared: %+v", c)
 		}
+	}
+}
+
+// A lost session is logged with its reason, so production logs can say why
+// someone had to sign in again. A visitor without a cookie is not logged.
+func TestRefreshRejectionIsLoggedWithReason(t *testing.T) {
+	var logs bytes.Buffer
+	gin.SetMode(gin.TestMode)
+	r := NewRouter(Deps{
+		Log:            slog.New(slog.NewTextHandler(&logs, nil)),
+		DB:             fakePinger{},
+		AllowedOrigins: []string{"http://localhost:3000"},
+		Auth:           &fakeAuth{},
+		Cookie:         CookieConfig{Secure: true},
+	})
+	send(r, http.MethodPost, "/v1/auth/refresh", "", nil)
+	if strings.Contains(logs.String(), "refresh rejected") {
+		t.Errorf("no cookie must not be logged: %s", logs.String())
+	}
+	send(r, http.MethodPost, "/v1/auth/refresh", "", http.Header{"Cookie": {refreshCookie + "=expired"}})
+	if !strings.Contains(logs.String(), "refresh rejected") || !strings.Contains(logs.String(), "expired") {
+		t.Errorf("want a refresh rejected line with the reason, got: %s", logs.String())
+	}
+	if strings.Contains(logs.String(), "=expired") {
+		t.Error("the token itself must never be logged")
 	}
 }
 

@@ -83,11 +83,16 @@ function PrivacyTh() {
 
       <Section title="คุกกี้และที่เก็บในเบราว์เซอร์">
         <p>
-          เราใช้คุกกี้สำหรับคงการเข้าสู่ระบบ (อายุไม่เกิน 30 วัน) และตอนเข้าสู่ระบบด้วย LINE จะมีคุกกี้ชั่วคราวอีกตัว (อายุไม่เกิน 10 นาที)
+          เราใช้คุกกี้สำหรับคงการเข้าสู่ระบบ (อายุไม่เกิน 30 วันนับจากครั้งล่าสุดที่เปิดแอป) และตอนเข้าสู่ระบบด้วย LINE จะมีคุกกี้ชั่วคราวอีกตัว (อายุไม่เกิน 10 นาที)
           ไว้ตรวจว่าคำขอกลับมาจาก LINE จริง ทั้งสองตัวสคริปต์ในหน้าเว็บอ่านไม่ได้ และมีคุกกี้จำภาษาที่คุณเลือกในหน้าตั้งค่า
           (อายุไม่เกิน 1 ปี) ซึ่งเก็บแค่ว่าเลือกภาษาไทยหรืออังกฤษ ใช้ได้โดยไม่ต้องเข้าสู่ระบบ ไม่มีคุกกี้โฆษณาหรือคุกกี้ติดตาม
           และไม่มีระบบวิเคราะห์ผู้เข้าชม หน้าต่างเลือกบัญชีของ Google และหน้าเข้าสู่ระบบของ LINE เป็นของผู้ให้บริการนั้น
           จึงอยู่ภายใต้นโยบายของผู้ให้บริการนั้นด้วย
+        </p>
+        <p>
+          หลังเข้าสู่ระบบ เบราว์เซอร์จะจำบัญชีล่าสุดไว้ในเครื่องของคุณ (ชื่อ อีเมล และว่าเข้าด้วย Google หรือ LINE ไม่มีรหัสผ่านหรือ token)
+          เพื่อให้กดเข้าใช้ต่อได้ในครั้งเดียวเมื่อการเข้าสู่ระบบหมดอายุ ข้อมูลนี้อยู่ในเครื่องเท่านั้น ไม่ได้ส่งไปที่ไหน
+          และจะถูกลบเมื่อคุณกดออกจากระบบหรือลบบัญชี
         </p>
       </Section>
 
@@ -217,12 +222,17 @@ function PrivacyEn() {
 
       <Section title="Cookies and browser storage">
         <p>
-          We use a cookie to keep you signed in (for up to 30 days). When you sign in with LINE there is one more,
+          We use a cookie to keep you signed in (for up to 30 days after you last opened the app). When you sign in with LINE there is one more,
           short-lived cookie (up to 10 minutes) to check the request really came back from LINE. Scripts on the page
           can&apos;t read either of them. One more cookie remembers the language you pick on your Settings page (for up
           to 1 year); it holds only “English” or “Thai” and works without signing in. There are no advertising or
           tracking cookies and no visitor analytics. Google&apos;s account chooser and LINE&apos;s sign-in page belong to
           those providers, so their own policies apply there too.
+        </p>
+        <p>
+          After you sign in, this browser remembers the last account on your device (name, email and whether it was
+          Google or LINE; no password or token), so you can carry on with one tap when your sign-in expires. It stays on
+          your device, is not sent anywhere, and is removed when you sign out or delete your account.
         </p>
       </Section>
 
