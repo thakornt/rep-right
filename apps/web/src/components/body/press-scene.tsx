@@ -86,6 +86,7 @@ import { posePushUp, PUSH_UP, readPushUpRig } from "./pose-pushup";
 import { FACE_PULL, poseFacePull, readFacePullRig } from "./pose-face-pull";
 import { CHEST_PRESS, chestPressAxes, pecsBulge, poseChestPress, readChestPressRig, type ChestPressRig } from "./pose-chest-press";
 import { HIP_THRUST, poseHipThrust, readHipThrustRig, type HipThrustRig } from "./pose-hip-thrust";
+import { SPLIT_SQUAT, poseSplitSquat, readSplitSquatRig, type SplitSquatRig } from "./pose-split-squat";
 import { DUMBBELL_RDL, poseRdl, readRdlRig } from "./pose-rdl";
 import { DUMBBELL_ROW, poseRow, readRowRig } from "./pose-row";
 import { LATERAL_RAISE, poseRaise, readRaiseRig } from "./pose-raise";
@@ -142,6 +143,8 @@ const SPECS = {
   chinUp: PULL_UP,
   hipThrust: HIP_THRUST,
   chestPress: CHEST_PRESS,
+  splitSquat: SPLIT_SQUAT,
+  splitSquatGlutes: SPLIT_SQUAT,
 };
 const REACH: Partial<Record<PressExercise, number>> = {
   raise: LATERAL_RAISE.cameraReach,
@@ -163,6 +166,8 @@ const REACH: Partial<Record<PressExercise, number>> = {
   chinUp: PULL_UP.cameraReach,
   hipThrust: HIP_THRUST.cameraReach,
   chestPress: CHEST_PRESS.cameraReach,
+  splitSquat: SPLIT_SQUAT.cameraReach,
+  splitSquatGlutes: SPLIT_SQUAT.cameraReach,
 };
 const ALONG = new THREE.Vector3(1, 0, 0);
 const ALONG_CABLE = new THREE.Vector3(0, 1, 0);
@@ -197,6 +202,7 @@ type Lift = {
   barbell?: boolean; // a barbell in both hands, in place of the dumbbells
   thrust?: HipThrustRig; // the hip thrust's bench, fitted to the body, and its padded bar
   chestMachine?: ChestPressRig; // the chest press machine, fitted to the body
+  split?: SplitSquatRig; // the split squat's bench, behind the lifter under the back foot
 };
 
 function readLift(root: THREE.Object3D, exercise: PressExercise): Lift {
@@ -388,6 +394,16 @@ function readLift(root: THREE.Object3D, exercise: PressExercise): Lift {
       pecs: pecsBulge,
       bench: null,
       chestMachine: cp,
+    };
+  }
+  if (exercise === "splitSquat" || exercise === "splitSquatGlutes") {
+    const split = readSplitSquatRig(root, exercise === "splitSquat" ? "quads" : "glutes");
+    return {
+      rig: split.rig,
+      pose: (depth: number) => poseSplitSquat(split, depth),
+      biceps: () => 0,
+      bench: null,
+      split,
     };
   }
   if (exercise === "hipThrust") {
@@ -898,6 +914,28 @@ function ThrustBench({ thrust }: { thrust: HipThrustRig }) {
   );
 }
 
+// The flat bench behind the split squat, its end under the back foot's laces.
+function SplitBench({ split }: { split: SplitSquatRig }) {
+  const { benchTop, benchWidth, benchLength } = SPLIT_SQUAT;
+  const PAD = 0.06; // metres thick
+  const x = split.rearAnkle.x;
+  const z = split.edge - benchLength / 2;
+  return (
+    <group>
+      <mesh position={[x, benchTop - PAD / 2, z]}>
+        <boxGeometry args={[benchWidth, PAD, benchLength]} />
+        <meshStandardMaterial color="#20292c" roughness={0.75} />
+      </mesh>
+      {[-1, 1].map((end) => (
+        <mesh key={end} position={[x, (benchTop - PAD) / 2, z + end * (benchLength / 2 - 0.12)]}>
+          <boxGeometry args={[benchWidth - 0.04, benchTop - PAD, 0.06]} />
+          <meshStandardMaterial color="#3a4548" metalness={0.5} roughness={0.5} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 // The mat the crunch lies on.
 function Mat() {
   const { matTop, matWidth, matLength } = CRUNCH;
@@ -1357,6 +1395,8 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
                 exercise === "raise" ||
                   exercise === "shrug" ||
                   exercise === "squat" ||
+                  exercise === "splitSquat" ||
+                  exercise === "splitSquatGlutes" ||
                   exercise === "rdl" ||
                   exercise === "pulldown" ||
                   exercise === "pulldownNeutral" ||
@@ -1406,6 +1446,7 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
       {lift.bench && <Bench layout={lift.bench} />}
       {lift.support && <SupportBox at={lift.support} />}
       {lift.thrust && <ThrustBench thrust={lift.thrust} />}
+      {lift.split && <SplitBench split={lift.split} />}
       {lift.bare ? null : lift.mat ? (
         <Mat />
       ) : lift.rope ? (

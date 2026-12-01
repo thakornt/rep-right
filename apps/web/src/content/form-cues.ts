@@ -3,6 +3,12 @@
 
 export type FormCues = { cues: string[]; mistakes: string[] };
 
+// The Bulgarian split squat's setup, the same for both its ways (owner's clip, 2026-12-01).
+const SPLIT_SQUAT_SETUP = [
+  "ตั้งระยะเท้า: นั่งที่ปลายม้านั่ง (ม้านั่งสูงประมาณเข่า) เหยียดขาข้างหนึ่งตรงไปข้างหน้า ส้นเท้าแตะพื้นตรงไหน ตรงนั้นคือที่วางเท้าหน้า",
+  "ลุกขึ้นยืนวางเท้าหน้าตรงจุดนั้น ปลายเท้าชี้ตรงไปข้างหน้า แล้ววางหลังเท้าอีกข้าง (ส่วนเชือกผูกรองเท้า) บนม้านั่ง เท้าสองข้างห่างกันด้านข้างแคบกว่าช่วงสะโพกเล็กน้อย ให้เท้าหน้าอยู่ใต้ลำตัว",
+];
+
 export const FORM_CUES: Record<string, FormCues> = {
   "barbell-squat": {
     cues: [
@@ -19,6 +25,15 @@ export const FORM_CUES: Record<string, FormCues> = {
       "ดันพื้นขึ้นทั้งฝ่าเท้าจนยืนตรง",
     ],
     mistakes: ["เข่าบีบเข้าใน", "ปล่อยหลังงอเมื่อดัมเบลดึงลำตัวไปข้างหน้า"],
+  },
+  // Upright, to work the front of the thigh more; its other way leans to work the buttocks (SPLIT_SQUAT_WAYS).
+  "bulgarian-split-squat": {
+    cues: [
+      ...SPLIT_SQUAT_SETUP,
+      "ถือดัมเบลข้างลำตัว ลำตัวเกือบตั้งตรง ลงเกือบตรง ๆ ปล่อยเข่าหน้าเลื่อนไปข้างหน้าเลยปลายเท้าได้ ลงจนต้นขาหน้าเกือบขนานพื้น เข่าหลังลงใกล้พื้นแต่ไม่แตะ",
+      "ดันพื้นขึ้นด้วยเท้าหน้าทั้งฝ่าเท้า เข่าหน้าอยู่เหนือเท้าและชี้ตามปลายเท้า ลงช้า ขึ้นเร็วกว่า ทำครบแล้วสลับขา",
+    ],
+    mistakes: ["เท้าหน้าชิดม้านั่งเกินไป จนส้นเท้าหน้ายกตอนลง", "เข่าหน้าบีบเข้าในเลยแนวเท้า", "ดันขึ้นด้วยขาหลังแทนขาหน้า"],
   },
   deadlift: {
     cues: [
@@ -375,5 +390,19 @@ export const UPRIGHT_ROW_TOOLS: { key: string; label: string; form: FormCues }[]
       "ลดลงช้า ๆ จนแขนตรง ดึงขึ้นหายใจออก ลดลงหายใจเข้า",
     ],
     mistakes: ["ยกศอกสูงเกินระดับไหล่ จนไหล่รู้สึกบีบ", "เหวี่ยงน้ำหนักออกไปข้างหน้าจนกลายเป็นท่ายกแขนไปข้างหน้า (front raise)", "เหวี่ยงลำตัวหรือเอนหลังช่วยดึง"],
+  } },
+];
+
+// The Bulgarian split squat's two ways, from the owner's clip (2026-12-01): upright to work the
+// front of the thigh more, or leaning forward to work the buttocks more.
+export const SPLIT_SQUAT_WAYS: { key: string; label: string; form: FormCues }[] = [
+  { key: "quads", label: "เน้นต้นขาหน้า", form: FORM_CUES["bulgarian-split-squat"] },
+  { key: "glutes", label: "เน้นก้น", form: {
+    cues: [
+      ...SPLIT_SQUAT_SETUP,
+      "ถือดัมเบลห้อยตรงลงพื้น โน้มลำตัวไปข้างหน้า หลังตรง ถอยสะโพกไปข้างหลังแล้วลง ให้หน้าแข้งหน้าเกือบตั้งตรง ลงจนต้นขาหน้าเกือบขนานพื้น เข่าหลังลงใกล้พื้นแต่ไม่แตะ",
+      "ดันพื้นขึ้นด้วยส้นเท้าหน้า บีบก้น ลงช้า ขึ้นเร็วกว่า ทำครบแล้วสลับขา",
+    ],
+    mistakes: ["ห่อหลังตอนโน้มตัว", "เท้าหน้าชิดม้านั่งเกินไป จนเข่าพุ่งไปข้างหน้าแทนการถอยสะโพก", "ดันขึ้นด้วยขาหลังแทนขาหน้า"],
   } },
 ];
