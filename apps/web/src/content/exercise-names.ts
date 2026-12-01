@@ -32,7 +32,7 @@ export const EXERCISE_NAMES: Record<string, ExerciseName> = {
   "cable-lateral-raise": { th: "เคเบิลแลตเทอรัลเรส", en: "Cable Lateral Raise" },
   "incline-dumbbell-lateral-raise": { th: "อินไคลน์แลตเทอรัลเรส", en: "Incline Dumbbell Lateral Raise" },
   "upright-row": { th: "อัพไรต์โรว์", en: "Upright Row" },
-  "dumbbell-curl": { th: "ดัมเบลเคิร์ล", en: "Dumbbell Curl" },
+  "biceps-curl": { th: "ไบเซ็ปเคิร์ล", en: "Biceps Curl" },
   "hammer-curl": { th: "แฮมเมอร์เคิร์ล", en: "Hammer Curl" },
   "incline-dumbbell-curl": { th: "อินไคลน์ดัมเบลเคิร์ล", en: "Incline Dumbbell Curl" },
   "cable-curl": { th: "เคเบิลเคิร์ล", en: "Cable Curl" },

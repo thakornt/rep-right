@@ -234,10 +234,10 @@ export const FORM_CUES_EN: Record<string, FormCues> = {
       "Swinging your body or leaning back to help pull",
     ],
   },
-  "dumbbell-curl": {
+  "biceps-curl": {
     cues: [
-      "Stand tall, elbows by your sides, palms facing forward.",
-      "Bend your elbows to lift the dumbbells all the way up, squeezing your biceps.",
+      "Stand tall, elbows by your sides, palms facing forward. Hold a barbell about shoulder-width apart, or a dumbbell in each hand.",
+      "Bend your elbows to lift the weight all the way up, squeezing your biceps. With dumbbells, lift both together or one arm at a time.",
       "Lower slowly until your arms are almost straight.",
     ],
     mistakes: ["Elbows sliding forward, or swinging your body", "Not lowering all the way"],

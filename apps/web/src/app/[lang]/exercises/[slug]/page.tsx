@@ -52,6 +52,8 @@ async function Exercise({ params }: { params: PageProps<"/[lang]/exercises/[slug
   // The dumbbell and cable overhead triceps extensions are tools of one exercise now.
   if (slug === "overhead-dumbbell-triceps-extension" || slug === "overhead-cable-triceps-extension")
     redirect("/exercises/overhead-triceps-extension");
+  // The dumbbell curl is the biceps curl now, with a barbell or dumbbells.
+  if (slug === "dumbbell-curl") redirect("/exercises/biceps-curl");
   const form = formCues(slug, await getLocale());
   if (!form) notFound();
   return <ExerciseDetail slug={slug} form={form} name={EXERCISE_NAMES[slug]} />;
