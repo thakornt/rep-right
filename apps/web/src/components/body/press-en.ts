@@ -439,7 +439,7 @@ export const PRESS_CONTENT_EN: Record<PressExercise, PressContent> = {
     lowering: "Lowering",
     notice: [
       `${NOT_EXACT} foot distance and depth can differ. You don't have to match the model exactly.`,
-      "Go as deep as your front heel stays down and you stay balanced. If you wobble, set your feet further apart side to side.",
+      "Go as deep as your front heel stays down and you stay balanced. If you wobble, move your feet to wherever you balance best.",
       "If you feel a sharp or unusual pain in your knees, hips or back, stop right away and talk to a professional.",
     ],
     setup: SPLIT_SQUAT_SETUP,
