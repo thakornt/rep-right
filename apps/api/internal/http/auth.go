@@ -231,6 +231,12 @@ func (h authHandlers) refresh(c *gin.Context) {
 		return
 	}
 	if errors.Is(err, auth.ErrInvalidRefreshToken) {
+		// A visitor who never signed in has no cookie; any other reason means
+		// someone had a session and lost it, which we want to be able to count.
+		if !errors.Is(err, auth.ErrRefreshNoCookie) {
+			h.log.InfoContext(c.Request.Context(), "refresh rejected",
+				slog.String("request_id", c.GetString(requestIDHeader)), slog.String("reason", err.Error()))
+		}
 		h.clearCookie(c)
 		writeError(c, http.StatusUnauthorized, CodeInvalidRefreshToken, "session expired, please sign in again")
 		return

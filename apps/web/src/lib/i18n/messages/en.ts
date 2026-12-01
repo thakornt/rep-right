@@ -100,6 +100,11 @@ export const en: Messages = {
     profileLink: "Settings and privacy",
     signOut: "Sign out",
     lineSigningIn: "Signing in with LINE…",
+    welcomeBack: "Welcome back",
+    welcomeBackSubtitle: "One tap to carry on with the same account",
+    continueAs: (name: string) => `Continue as ${name}`,
+    via: { google: "Google account", line: "LINE account" },
+    useAnother: "Use another account",
     errors: {
       failed: "Couldn't sign in. Please try again.",
       googlePopup: "Couldn't open the Google window. Try again, or refresh the page.",
