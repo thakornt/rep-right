@@ -65,6 +65,7 @@ export const SLUGS_WITH_3D = new Set([
   "hip-thrust",
   "shrug",
   "machine-chest-press",
+  "bulgarian-split-squat",
 ]);
 
 // Muscle groups by body region, for the home page.

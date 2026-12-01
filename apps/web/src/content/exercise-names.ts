@@ -8,6 +8,7 @@ export type ExerciseName = { th: string; en: string };
 export const EXERCISE_NAMES: Record<string, ExerciseName> = {
   "barbell-squat": { th: "บาร์เบลสควอท", en: "Barbell Squat" },
   "dumbbell-squat": { th: "ดัมเบลสควอท", en: "Dumbbell Squat" },
+  "bulgarian-split-squat": { th: "บัลแกเรียนสปลิตสควอท", en: "Bulgarian Split Squat" },
   deadlift: { th: "เดดลิฟต์", en: "Deadlift" },
   "romanian-deadlift": { th: "โรมาเนียนเดดลิฟต์", en: "Romanian Deadlift" },
   "hip-thrust": { th: "ฮิปทรัสต์", en: "Hip Thrust" },
@@ -67,4 +68,5 @@ export const HAS_3D = new Set([
   "hip-thrust",
   "shrug",
   "machine-chest-press",
+  "bulgarian-split-squat",
 ]);

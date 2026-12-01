@@ -34,6 +34,8 @@ export const DOWN_SHARE: Record<PressExercise, number> = {
   chinUp: QUICK_UP,
   facePull: QUICK_UP, // pulled in quickly breathing out, let back slowly breathing in, as the clip says
   chestPress: 1 - QUICK_UP, // pressed out quickly breathing out, let back slowly breathing in
+  splitSquat: 1 - QUICK_UP, // lowered slowly, pushed up quickly, as the squat
+  splitSquatGlutes: 1 - QUICK_UP,
 };
 // The barbell back squat carries the bar about 59 cm, far more than the other lifts, so in their
 // 1.1 s the way up looked rushed (owner, 2026-11-18). It keeps their slow 2.5 s down and takes 1.6 s up.

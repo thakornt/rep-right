@@ -59,6 +59,7 @@ export function ExerciseDetail({
   const OVERHEAD_PRESS_WAYS = localizedWays(WAYS.OVERHEAD_PRESS_WAYS, locale);
   const OVERHEAD_EXTENSION_TOOLS = localizedWays(WAYS.OVERHEAD_EXTENSION_TOOLS, locale);
   const UPRIGHT_ROW_TOOLS = localizedWays(WAYS.UPRIGHT_ROW_TOOLS, locale);
+  const SPLIT_SQUAT_WAYS = localizedWays(WAYS.SPLIT_SQUAT_WAYS, locale);
   // The lat pulldown's grip, an option on its page; its cues and mistakes follow it.
   const [grip, setGrip] = useState(LAT_PULLDOWN_GRIPS[0].key);
   const pulldown = slug === "lat-pulldown";
@@ -77,6 +78,9 @@ export function ExerciseDetail({
   // The upright row, the same way: with a bar or a dumbbell in each hand.
   const [rowTool, setRowTool] = useState(UPRIGHT_ROW_TOOLS[0].key);
   const uprightRow = slug === "upright-row";
+  // The Bulgarian split squat, the same way: upright for the front of the thigh, or leaning for the buttocks.
+  const [splitWay, setSplitWay] = useState(SPLIT_SQUAT_WAYS[0].key);
+  const split = slug === "bulgarian-split-squat";
   const form = pulldown
     ? LAT_PULLDOWN_GRIPS.find((g) => g.key === grip)!.form
     : pullUp
@@ -89,7 +93,9 @@ export function ExerciseDetail({
             ? OVERHEAD_EXTENSION_TOOLS.find((t) => t.key === tool)!.form
             : uprightRow
               ? UPRIGHT_ROW_TOOLS.find((t) => t.key === rowTool)!.form
-              : ownForm;
+              : split
+                ? SPLIT_SQUAT_WAYS.find((w) => w.key === splitWay)!.form
+                : ownForm;
 
   const name = staticName ? { name_th: staticName.th, name_en: staticName.en } : exercise;
 
@@ -112,7 +118,14 @@ export function ExerciseDetail({
     <WaySwitch ways={OVERHEAD_EXTENSION_TOOLS.map((t) => [t.key, t.label] as const)} value={tool} onChange={setTool} />
   );
   const viewer =
-    uprightRow ? (
+    split ? (
+      <PressViewer
+        key={splitWay}
+        exercise={splitWay === "glutes" ? "splitSquatGlutes" : "splitSquat"}
+        steps={steps}
+        switcher={<WaySwitch ways={SPLIT_SQUAT_WAYS.map((w) => [w.key, w.label] as const)} value={splitWay} onChange={setSplitWay} />}
+      />
+    ) : uprightRow ? (
       <PressViewer
         key={rowTool}
         exercise={rowTool === "dumbbell" ? "uprightRowDumbbell" : "uprightRow"}

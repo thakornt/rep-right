@@ -414,6 +414,42 @@ export const PRESS_CONTENT_EN: Record<PressExercise, PressContent> = {
       "If you feel a sharp or unusual pain in your elbow, wrist or shoulder, stop right away and talk to a professional.",
     ],
   },
+  splitSquat: {
+    cues: {
+      feet: "Front foot flat on the floor, toes pointing straight ahead. Back foot on the bench with the top of the foot (the laces) down. Keep your feet a little narrower than hip-width apart side to side, the front foot under your body for balance, with most of your weight on the front foot.",
+      back: "Keep your body nearly upright, chest open, looking ahead. Go almost straight down like an elevator, without leaning forward much.",
+      elbow: "Let your arms hang straight at your sides like hooks holding the dumbbells. Don't bend your elbows to help.",
+      dumbbell: "Palms facing your body. The dumbbells move straight up and down at your sides without swinging.",
+      core: "Let your front knee travel forward past your toes so the front of your thigh works more. Go down until your front thigh is nearly level with the floor, your back knee close to the floor without touching it, then push the floor away with your whole front foot. Keep your front knee over your foot, following your toes; don't let it cave in past your foot.",
+    },
+    top: "Standing tall",
+    bottom: "All the way down",
+    rising: "Pushing up",
+    lowering: "Lowering",
+    notice: [
+      `${NOT_EXACT} foot distance and depth can differ. You don't have to match the model exactly.`,
+      "Go as deep as your front heel stays down and you stay balanced. If you wobble, set your feet further apart side to side.",
+      "If you feel a sharp or unusual pain in your knees, hips or back, stop right away and talk to a professional.",
+    ],
+  },
+  splitSquatGlutes: {
+    cues: {
+      feet: "Front foot flat on the floor, toes pointing straight ahead. Back foot on the bench with the top of the foot (the laces) down. Keep your feet a little narrower than hip-width apart side to side, the front foot under your body for balance, with most of your weight on the heel and middle of the front foot.",
+      back: "Lean your body forward (more than the front-of-thigh way) with your back in one straight line; don't round it.",
+      elbow: "Let your arms hang straight down like hooks holding the dumbbells. Don't bend your elbows to help.",
+      dumbbell: "Palms facing your body. The dumbbells hang straight down beside your front leg and move up and down without swinging.",
+      core: "Push your hips back as you go down, keeping your front shin nearly upright and your knee not far past your toes, so your buttocks work more. Go down until your front thigh is nearly level with the floor, your back knee close to the floor without touching it, then push up through your front heel.",
+    },
+    top: "Standing tall",
+    bottom: "All the way down",
+    rising: "Pushing up",
+    lowering: "Lowering",
+    notice: [
+      `${NOT_EXACT} foot distance, lean and depth can differ. You don't have to match the model exactly.`,
+      "Lean only as far as your back stays straight, and go as deep as your front heel stays down and you stay balanced.",
+      "If you feel a sharp or unusual pain in your knees, hips or back, stop right away and talk to a professional.",
+    ],
+  },
   squat: {
     cues: {
       feet: "Feet about shoulder-width apart, toes turned out a little, heels down the whole time. Knees follow your toes; don't let them cave in.",

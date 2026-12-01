@@ -73,6 +73,38 @@ upper arms buried in the chest, a bar floating over the shoulders, and saying
 Change `LIMITS` only with a source (clinical range of motion, or the
 weight-bearing value for a loaded lift), and tell the user.
 
+## Drive the moving point's path, not joint angles (every lift)
+
+The owner had to correct a curved path on almost every new lift, most recently
+the Bulgarian split squat's hips (2026-12-01). It came from setting joint
+angles at the top and bottom, interpolating them between, and letting the
+moving point land wherever the angles put it. Limbs turning about joints
+always trace arcs. The tests passed because they check angles, not paths.
+This applies to every lift, upper or lower body:
+
+1. **Name the point the reference shows moving, and its path.**
+   - The hips in a squat, split squat or lunge.
+   - The hand, dumbbell, bar or handle in a press, row, pulldown or curl.
+   - The shoulders in a push-up.
+   Say this before posing.
+2. **Set that point's path yourself.**
+   - It is usually a straight line between its start and end, slanted as
+     the reference shows: straight down when the trunk stays upright, slanted
+     back when it leans.
+   - Use a curve only where the reference clearly shows one: the arc of a
+     lever pivoting on a machine, or a curl's arc about the elbow.
+   - Put the point on the path (lerp between its key positions) and let
+     two-bone IK place the middle joints (knee, elbow).
+3. **Never lerp joint angles** (shin, knee, elbow, upper arm) and derive the
+   moving point from them. Trunk lean may still be set as an angle, since the
+   trunk turns about the hips, but not where the hips go.
+4. **Test the path, not only the joints.** Add a test that the point stays on
+   its path at 1% steps (within ~2 mm for a line). Report the path's slant in
+   degrees, seen from the side and from the front.
+5. **Treat joint angles as outputs.** They are still checked against `LIMITS`.
+   If a straight path breaks a limit, report the number to the owner. Don't
+   bend the path to dodge the limit.
+
 ## Every time you change a pose
 
 1. **Start from a reference.** Use the clip or the user's photo. Write down
@@ -149,7 +181,8 @@ what you got wrong before fixing it.
    the bar or handle sits, where the elbows point, and how deep to go.
    Confirm them with the user, because form is their call.
 4. Add a test like `squat-anatomy.test.ts` that covers every depth and every
-   fault toggle. Faults must stay humanly possible: wrong form, not broken
+   fault toggle, plus the moving point's path (see "Drive the moving point's
+   path"; `split-squat-anatomy.test.ts` checks the hips' line). Faults must stay humanly possible: wrong form, not broken
    joints.
 5. Show one fault at a time, never combined. Mixed faults stop showing any one
    mistake and break the body.

@@ -5,7 +5,7 @@ import type { Activation } from "./squat";
 export const PRESS_PINS = ["feet", "back", "elbow", "dumbbell", "core"] as const;
 export type PressPin = (typeof PRESS_PINS)[number];
 
-export type PressExercise = "incline" | "shoulder" | "hammer" | "raise" | "squat" | "pulldown" | "pushdown" | "pushup" | "overheadOne" | "overheadTwo" | "overheadCable" | "row" | "crunch" | "rdl" | "facePull" | "legExtension" | "pulldownNeutral" | "pulldownSingle" | "pullUp" | "chinUp" | "uprightRow" | "uprightRowDumbbell" | "hipThrust" | "shrug" | "chestPress";
+export type PressExercise = "incline" | "shoulder" | "hammer" | "raise" | "squat" | "pulldown" | "pushdown" | "pushup" | "overheadOne" | "overheadTwo" | "overheadCable" | "row" | "crunch" | "rdl" | "facePull" | "legExtension" | "pulldownNeutral" | "pulldownSingle" | "pullUp" | "chinUp" | "uprightRow" | "uprightRowDumbbell" | "hipThrust" | "shrug" | "chestPress" | "splitSquat" | "splitSquatGlutes";
 
 // Depth 0 = dumbbells up, 1 = dumbbells down.
 export function pressActivation(exercise: PressExercise, depth: number, phase: "down" | "up"): Activation[] {
@@ -188,6 +188,25 @@ export function pressActivation(exercise: PressExercise, depth: number, phase: "
       { region: "forearms", role: "stabilizer", amount: 0.25 }, // the thumbless grip asks less of them
       { region: "abs", role: "stabilizer", amount: 0.35 },
       { region: "erectors", role: "stabilizer", amount: 0.3 },
+    ];
+  }
+  if (exercise === "splitSquat" || exercise === "splitSquatGlutes") {
+    // The front leg does the work, hardest deep down. Upright with the knee travelling forward, the
+    // front of the thigh leads; leaning with the shin upright and the hips back, the buttocks do
+    // (owner's clip, 2026-12-01). The back leg on the bench only steadies, and the hip and trunk
+    // muscles keep the body from tipping sideways on one leg.
+    const glutes = exercise === "splitSquatGlutes";
+    return [
+      { region: "quads", role: glutes ? "synergist" : "prime", amount: ((glutes ? 0.3 : 0.4) + (glutes ? 0.4 : 0.6) * depth) * effort },
+      { region: "glutes", role: glutes ? "prime" : "synergist", amount: ((glutes ? 0.35 : 0.2) + (glutes ? 0.65 : 0.5) * depth * depth) * effort },
+      { region: "adductors", role: "synergist", amount: (0.15 + 0.6 * depth) * effort },
+      { region: "hamstrings", role: glutes ? "synergist" : "stabilizer", amount: (glutes ? 0.25 : 0.15) + 0.3 * depth },
+      { region: "calves", role: "stabilizer", amount: 0.4 }, // balancing on the front foot
+      { region: "obliques", role: "stabilizer", amount: 0.4 }, // keeping the hips level on one leg
+      { region: "abs", role: "stabilizer", amount: 0.4 },
+      { region: "erectors", role: "stabilizer", amount: glutes ? 0.45 + 0.2 * depth : 0.3 },
+      { region: "upper_back", role: "stabilizer", amount: 0.4 },
+      { region: "forearms", role: "stabilizer", amount: 0.5 }, // the grip
     ];
   }
   if (exercise === "squat") {
@@ -679,6 +698,42 @@ export const PRESS_CONTENT: Record<
       "ร่างกายแต่ละคนไม่เหมือนกัน ศอกงอได้ไม่เท่ากัน ไม่ต้องให้เหมือนโมเดลเป๊ะ",
       "ยกเท่าที่ศอกยังอยู่ข้างลำตัวและข้อมือยังตรง ตรงนั้นคือระยะที่เหมาะกับคุณตอนนี้",
       "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่ศอก ข้อมือ หรือไหล่ ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  splitSquat: {
+    cues: {
+      feet: "เท้าหน้าวางเต็มพื้น ปลายเท้าชี้ตรงไปข้างหน้า เท้าหลังวางหลังเท้า (ส่วนเชือกผูกรองเท้า) บนม้านั่ง เท้าสองข้างห่างกันด้านข้างแคบกว่าช่วงสะโพกเล็กน้อย เท้าหน้าอยู่ใต้ลำตัวเพื่อทรงตัว น้ำหนักส่วนใหญ่อยู่ที่เท้าหน้า",
+      back: "ลำตัวเกือบตั้งตรง อกผาย มองไปข้างหน้า ลงเกือบตรง ๆ เหมือนลิฟต์ ไม่โน้มตัวไปข้างหน้ามาก",
+      elbow: "ปล่อยแขนห้อยตรงข้างลำตัวเหมือนตะขอเกี่ยวดัมเบล ไม่งอศอกช่วยยก",
+      dumbbell: "ฝ่ามือหันเข้าหาลำตัว ดัมเบลขึ้นลงตรง ๆ ข้างลำตัว ไม่แกว่ง",
+      core: "ปล่อยเข่าหน้าเลื่อนไปข้างหน้าเลยปลายเท้าได้ ให้ต้นขาหน้าทำงานมากขึ้น ลงจนต้นขาหน้าเกือบขนานพื้น เข่าหลังลงใกล้พื้นแต่ไม่แตะ แล้วดันพื้นขึ้นด้วยเท้าหน้าทั้งฝ่าเท้า เข่าหน้าอยู่เหนือเท้าและชี้ตามปลายเท้า ไม่บีบเข้าในเลยแนวเท้า",
+    },
+    top: "ยืนขึ้นสุด",
+    bottom: "ลงสุด",
+    rising: "กำลังดันขึ้น",
+    lowering: "กำลังลดลง",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ระยะเท้าและความลึกจึงต่างกันได้ ไม่ต้องให้เหมือนโมเดลเป๊ะ",
+      "ลงลึกเท่าที่ส้นเท้าหน้ายังติดพื้นและตัวยังทรงตัวได้ ถ้าเซ ให้วางเท้าห่างกันด้านข้างมากขึ้น",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า สะโพก หรือหลัง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  splitSquatGlutes: {
+    cues: {
+      feet: "เท้าหน้าวางเต็มพื้น ปลายเท้าชี้ตรงไปข้างหน้า เท้าหลังวางหลังเท้า (ส่วนเชือกผูกรองเท้า) บนม้านั่ง เท้าสองข้างห่างกันด้านข้างแคบกว่าช่วงสะโพกเล็กน้อย เท้าหน้าอยู่ใต้ลำตัวเพื่อทรงตัว น้ำหนักส่วนใหญ่อยู่ที่ส้นและกลางเท้าหน้า",
+      back: "โน้มลำตัวไปข้างหน้า (มากกว่าแบบเน้นต้นขาหน้า) หลังตรงเป็นเส้นเดียว ไม่ห่อหลัง",
+      elbow: "ปล่อยแขนห้อยตรงลงพื้นเหมือนตะขอเกี่ยวดัมเบล ไม่งอศอกช่วยยก",
+      dumbbell: "ฝ่ามือหันเข้าหาลำตัว ดัมเบลห้อยตรงลงพื้นขึ้นลงข้างขาหน้า ไม่แกว่ง",
+      core: "ถอยสะโพกไปข้างหลังแล้วลง ให้หน้าแข้งหน้าเกือบตั้งตรง เข่าไม่เลยปลายเท้ามาก ก้นจะทำงานมากขึ้น ลงจนต้นขาหน้าเกือบขนานพื้น เข่าหลังลงใกล้พื้นแต่ไม่แตะ แล้วดันพื้นขึ้นด้วยส้นเท้าหน้า",
+    },
+    top: "ยืนขึ้นสุด",
+    bottom: "ลงสุด",
+    rising: "กำลังดันขึ้น",
+    lowering: "กำลังลดลง",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ระยะเท้า มุมโน้ม และความลึกจึงต่างกันได้ ไม่ต้องให้เหมือนโมเดลเป๊ะ",
+      "โน้มตัวเท่าที่หลังยังตรง ลงลึกเท่าที่ส้นเท้าหน้ายังติดพื้นและตัวยังทรงตัวได้",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า สะโพก หรือหลัง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
     ],
   },
   squat: {
