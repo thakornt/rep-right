@@ -11,6 +11,7 @@ import {
   PULL_UP_GRIPS,
   UPRIGHT_ROW_TOOLS,
   SPLIT_SQUAT_WAYS,
+  LEG_CURL_WAYS,
   type FormCues,
 } from "./form-cues";
 
@@ -443,6 +444,47 @@ const WAYS_EN = new Map<Way[], Way[]>([
             "Swinging the weight forward so it turns into a front raise (lifting straight arms in front of you)",
             "Swinging your body or leaning back to help pull",
           ],
+        },
+      },
+    ],
+  ],
+  [
+    LEG_CURL_WAYS,
+    [
+      {
+        key: "seated",
+        label: "Seated (leg extension machine)",
+        form: {
+          cues: [
+            "Move the leg pad behind your lower calves, just above your heels. Lower the thigh pad onto your thighs just above the knees, and set the backrest so your knees line up with the pivot.",
+            "Bend your knees to pull your heels down and back toward the seat, until they're bent about 90 degrees. Squeeze the back of your thighs.",
+            "Let back slowly until your legs are almost straight, keeping your bottom and back on the pads.",
+          ],
+          mistakes: ["Lifting your hips or swinging your body to help pull", "Not lowering the thigh pad, so your hips lift", "Letting the weight drop quickly"],
+        },
+      },
+      {
+        key: "lying",
+        label: "Lying face down",
+        form: {
+          cues: [
+            "Lie face down with your knees just past the end of the bench, in line with the pivot, and the pad behind your ankles. Hold the handles just in front of the bench.",
+            "Bend your knees to pull your heels up toward your bottom and squeeze the back of your thighs, keeping your hips pressed into the bench.",
+            "Let back slowly until your legs are almost straight.",
+          ],
+          mistakes: ["Lifting your bottom off the bench as you bend your knees", "Arching your back or lifting your head to help pull", "Letting the weight drop quickly"],
+        },
+      },
+      {
+        key: "standing",
+        label: "Standing (one leg)",
+        form: {
+          cues: [
+            "Stand facing the machine and use the roller on the opposite side from the working leg, standing off to that side so your other leg is outside the machine and the arm doesn't hit it as it rises.",
+            "Stand on a weight plate so your knee lines up with the pivot, your thigh upright against the upper roller and the lower roller behind your ankle.",
+            "Bend your knee to pull your heel back and up, squeeze the back of your thigh, then let back slowly. Finish the set, then switch legs.",
+          ],
+          mistakes: ["Bringing your thigh forward, bending at the hip", "Standing too low, so your knee isn't in line with the pivot", "Using the roller on the same side as the leg, so the arm hits your other leg"],
         },
       },
     ],

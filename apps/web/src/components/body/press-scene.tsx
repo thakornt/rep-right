@@ -49,6 +49,7 @@ import { posePullUp, PULL_UP, readPullUpRig } from "./pose-pullup";
 import { enableShoulderCorrectives } from "./shoulder-correctives";
 import { enableArmTwist } from "./arm-twist";
 import {
+  LEG_CURL_SEATED,
   LEG_EXTENSION,
   poseLegExtension,
   readLegExtensionRig,
@@ -86,6 +87,8 @@ import { posePushUp, PUSH_UP, readPushUpRig } from "./pose-pushup";
 import { FACE_PULL, poseFacePull, readFacePullRig } from "./pose-face-pull";
 import { CHEST_PRESS, chestPressAxes, pecsBulge, poseChestPress, readChestPressRig, type ChestPressRig } from "./pose-chest-press";
 import { HIP_THRUST, poseHipThrust, readHipThrustRig, type HipThrustRig } from "./pose-hip-thrust";
+import { LEG_CURL_LYING, poseLyingLegCurl, readLyingLegCurlRig, type LyingLegCurlRig } from "./pose-leg-curl-lying";
+import { LEG_CURL_STANDING, poseStandingLegCurl, readStandingLegCurlRig, type StandingLegCurlRig } from "./pose-leg-curl-standing";
 import { SPLIT_SQUAT, poseSplitSquat, readSplitSquatRig, type SplitSquatRig } from "./pose-split-squat";
 import { DUMBBELL_RDL, poseRdl, readRdlRig } from "./pose-rdl";
 import { DUMBBELL_ROW, poseRow, readRowRig } from "./pose-row";
@@ -145,6 +148,9 @@ const SPECS = {
   chestPress: CHEST_PRESS,
   splitSquat: SPLIT_SQUAT,
   splitSquatGlutes: SPLIT_SQUAT,
+  legCurlSeated: LEG_EXTENSION,
+  legCurlLying: LEG_CURL_LYING,
+  legCurlStanding: LEG_CURL_STANDING,
 };
 const REACH: Partial<Record<PressExercise, number>> = {
   raise: LATERAL_RAISE.cameraReach,
@@ -168,6 +174,9 @@ const REACH: Partial<Record<PressExercise, number>> = {
   chestPress: CHEST_PRESS.cameraReach,
   splitSquat: SPLIT_SQUAT.cameraReach,
   splitSquatGlutes: SPLIT_SQUAT.cameraReach,
+  legCurlSeated: LEG_EXTENSION.cameraReach,
+  legCurlLying: LEG_CURL_LYING.cameraReach,
+  legCurlStanding: LEG_CURL_STANDING.cameraReach,
 };
 const ALONG = new THREE.Vector3(1, 0, 0);
 const ALONG_CABLE = new THREE.Vector3(0, 1, 0);
@@ -191,7 +200,9 @@ type Lift = {
   bench: ReturnType<typeof benchLayout> | null;
   machine?: PulldownRig;
   grip?: PulldownGrip; // the pulldown's handle, if not the wide bar
-  legMachine?: LegExtensionRig; // the leg extension machine, fitted to the body
+  legMachine?: LegExtensionRig; // the leg extension machine, fitted to the body (also the seated leg curl)
+  lyingCurl?: LyingLegCurlRig; // the lying leg curl's bench, fitted to the body
+  standingCurl?: StandingLegCurlRig; // the standing leg curl's multi-gym leg station, fitted to the body
   rope?: THREE.Vector3; // the pulley a rope hangs from
   bare?: boolean; // nothing held: the hands are on the floor
   one?: boolean; // one dumbbell, the right hand's
@@ -375,8 +386,28 @@ function readLift(root: THREE.Object3D, exercise: PressExercise): Lift {
       pullBar: pull.barY,
     };
   }
-  if (exercise === "legExtension") {
-    const ext = readLegExtensionRig(root);
+  if (exercise === "legCurlStanding") {
+    const curl = readStandingLegCurlRig(root);
+    return {
+      rig: curl.rig,
+      pose: (depth: number) => poseStandingLegCurl(curl, depth),
+      biceps: () => 0,
+      bench: null,
+      standingCurl: curl,
+    };
+  }
+  if (exercise === "legCurlLying") {
+    const curl = readLyingLegCurlRig(root);
+    return {
+      rig: curl.rig,
+      pose: (depth: number) => poseLyingLegCurl(curl, depth),
+      biceps: () => 0,
+      bench: null,
+      lyingCurl: curl,
+    };
+  }
+  if (exercise === "legExtension" || exercise === "legCurlSeated") {
+    const ext = readLegExtensionRig(root, exercise === "legCurlSeated");
     return {
       rig: ext.rig,
       pose: (depth: number) => poseLegExtension(ext, depth),
@@ -637,6 +668,23 @@ function LegExtensionMachine({
         <cylinderGeometry args={[0.045, 0.045, 0.06, 24]} />
         {frameMat}
       </mesh>
+      {machine.curl && (
+        // The curl's hold-down pad across the thighs above the knees, on an arm from the pivot's post.
+        <>
+          <mesh position={machine.thighPad.toArray()} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[LEG_CURL_SEATED.thighPadRadius, LEG_CURL_SEATED.thighPadRadius, P.padWidth, 20]} />
+            {padMat}
+          </mesh>
+          <mesh position={[(-P.pivotOut - P.padWidth / 2) / 2, machine.thighPad.y, machine.thighPad.z]} rotation-z={Math.PI / 2}>
+            <cylinderGeometry args={[0.015, 0.015, P.pivotOut - P.padWidth / 2 + 0.02, 12]} />
+            {frameMat}
+          </mesh>
+          <mesh position={[-P.pivotOut, (machine.knee.y + machine.thighPad.y) / 2, (machine.knee.z + machine.thighPad.z) / 2]}>
+            <boxGeometry args={[0.04, machine.thighPad.y - machine.knee.y + 0.04, 0.04]} />
+            {frameMat}
+          </mesh>
+        </>
+      )}
       {/* The lever turns about the pivot; the pad hangs across the shins at its end. */}
       <group ref={lever}>
         <mesh name="arm">
@@ -649,6 +697,183 @@ function LegExtensionMachine({
         </mesh>
         <mesh name="rod" rotation-z={Math.PI / 2}>
           <cylinderGeometry args={[0.015, 0.015, P.pivotOut - P.padWidth / 2 + 0.02, 12]} />
+          {frameMat}
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+// The lying leg curl machine, fitted to the body: a flat bench under the trunk and thighs, ending
+// just above the knees; a handle along each side under its front end; the lever turning about a
+// pivot in line with the knees, outside the right leg, with the pad behind the ankles. The lever
+// and pad move.
+function LyingLegCurlMachine({
+  curl,
+  lever,
+}: {
+  curl: LyingLegCurlRig;
+  lever: React.RefObject<THREE.Group | null>;
+}) {
+  const padMat = <meshStandardMaterial color="#20292c" roughness={0.75} />;
+  const frameMat = <meshStandardMaterial color="#3a4548" metalness={0.5} roughness={0.5} />;
+  const P = LEG_CURL_LYING;
+  const length = curl.benchFront - curl.benchEnd;
+  const mid = (curl.benchFront + curl.benchEnd) / 2;
+  const under = curl.benchTop - P.benchThick;
+  return (
+    <group>
+      <mesh position={[0, curl.benchTop - P.benchThick / 2, mid]}>
+        <boxGeometry args={[P.benchWidth, P.benchThick, length]} />
+        {padMat}
+      </mesh>
+      {/* Two posts under the bench and a rail along the floor out to the pivot. */}
+      {[curl.benchEnd + 0.12, curl.benchFront - 0.12].map((z) => (
+        <mesh key={z} position={[0, under / 2, z]}>
+          <boxGeometry args={[0.08, under, 0.08]} />
+          {frameMat}
+        </mesh>
+      ))}
+      <mesh position={[0, 0.025, (curl.benchFront + curl.knee.z) / 2]}>
+        <boxGeometry args={[0.08, 0.05, curl.benchFront - curl.knee.z + 0.1]} />
+        {frameMat}
+      </mesh>
+      {/* The handles, along the hole through each fist, each on a post from its outer end down to the floor. */}
+      {curl.handles.map((h, i) => {
+        const dir = h.dir.clone().normalize().multiplyScalar(Math.sign(h.dir.x) === Math.sign(h.at.x) ? 1 : -1);
+        const tilt = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        const end = h.at.clone().addScaledVector(dir, P.handleLength / 2);
+        return (
+          <group key={i}>
+            <mesh position={h.at.toArray()} quaternion={tilt}>
+              <cylinderGeometry args={[DUMBBELL.handleRadius, DUMBBELL.handleRadius, P.handleLength, 16]} />
+              <meshStandardMaterial color="#9aa6ab" metalness={0.8} roughness={0.3} />
+            </mesh>
+            <mesh position={[end.x, end.y / 2, end.z]}>
+              <boxGeometry args={[0.03, end.y, 0.03]} />
+              {frameMat}
+            </mesh>
+          </group>
+        );
+      })}
+      {/* The pivot, outside the right knee and in line with it, on its own post. */}
+      <mesh position={[-P.pivotOut, curl.knee.y / 2, curl.knee.z]}>
+        <boxGeometry args={[0.06, curl.knee.y, 0.06]} />
+        {frameMat}
+      </mesh>
+      <mesh position={[-P.pivotOut + 0.02, curl.knee.y, curl.knee.z]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.045, 0.045, 0.06, 24]} />
+        {frameMat}
+      </mesh>
+      <group ref={lever}>
+        <mesh name="arm">
+          <boxGeometry args={[0.04, 1, 0.05]} />
+          {frameMat}
+        </mesh>
+        <mesh name="pad" rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[P.padRadius, P.padRadius, P.padWidth, 20]} />
+          {padMat}
+        </mesh>
+        <mesh name="rod" rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.015, 0.015, P.pivotOut - P.padWidth / 2 + 0.02, 12]} />
+          {frameMat}
+        </mesh>
+      </group>
+    </group>
+  );
+}
+
+// The standing leg curl's leg station, as on a home multi-gym, fitted to the body: the seat ahead of
+// the lifter with the upper roller pair at its front, against the working thigh, the back pad
+// beyond it with a grab bar across its top, and the lever in the middle turning about a pivot in
+// line with the working knee, a roller each side of it at its end. The working leg takes the
+// roller on the lever's far side, so the standing leg is outside the machine, on a weight plate.
+// The lever and its rollers move.
+function StandingLegCurlMachine({
+  curl,
+  lever,
+}: {
+  curl: StandingLegCurlRig;
+  lever: React.RefObject<THREE.Group | null>;
+}) {
+  const padMat = <meshStandardMaterial color="#20292c" roughness={0.75} />;
+  const frameMat = <meshStandardMaterial color="#3a4548" metalness={0.5} roughness={0.5} />;
+  const steel = <meshStandardMaterial color="#9aa6ab" metalness={0.8} roughness={0.3} />;
+  const P = LEG_CURL_STANDING;
+  const x = curl.lever;
+  const seatThick = 0.07;
+  const seatTop = curl.thighPad.y + P.padRadius * 0.5;
+  const seatFront = curl.thighPad.z;
+  const bar = curl.handles[0].at.clone().lerp(curl.handles[1].at, 0.5);
+  const backThick = 0.07;
+  const backZ = bar.z;
+  const seatBack = backZ - backThick / 2;
+  const backTop = bar.y - DUMBBELL.handleRadius - 0.01;
+  const barFrom = Math.min(...curl.handles.map((h) => h.at.x)) - 0.12;
+  const barTo = x + 0.16;
+  const half = P.rollerInset + P.rollerLength / 2;
+  const rollers = (y: number, z: number, names = false) =>
+    [-1, 1].map((side) => (
+      <mesh key={side} name={names ? `roller${side}` : undefined} position={[x + side * half, y, z]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[P.padRadius, P.padRadius, P.rollerLength, 20]} />
+        {padMat}
+      </mesh>
+    ));
+  return (
+    <group>
+      {/* The plate under the standing foot. */}
+      <mesh position={[curl.plateAt.x, P.plate / 2, curl.plateAt.z]}>
+        <cylinderGeometry args={[P.plateRadius, P.plateRadius, P.plate, 32]} />
+        <meshStandardMaterial color="#15191b" roughness={0.6} />
+      </mesh>
+      {/* The seat, the back pad and the grab bar across its top. */}
+      <mesh position={[x, seatTop - seatThick / 2, (seatFront + seatBack) / 2]}>
+        <boxGeometry args={[0.3, seatThick, seatBack - seatFront]} />
+        {padMat}
+      </mesh>
+      <mesh position={[x, (seatTop + backTop) / 2, backZ]}>
+        <boxGeometry args={[0.24, backTop - seatTop, backThick]} />
+        {padMat}
+      </mesh>
+      <mesh position={[(barFrom + barTo) / 2, bar.y, bar.z]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[DUMBBELL.handleRadius, DUMBBELL.handleRadius, barTo - barFrom, 16]} />
+        {steel}
+      </mesh>
+      <mesh position={[barFrom, bar.y / 2, bar.z]}>
+        <boxGeometry args={[0.04, bar.y, 0.04]} />
+        {frameMat}
+      </mesh>
+      {/* The post under the seat, a rail along the floor, and the upper rollers at the seat's front. */}
+      <mesh position={[x, (seatTop - seatThick) / 2, (seatFront + seatBack) / 2]}>
+        <boxGeometry args={[0.08, seatTop - seatThick, 0.08]} />
+        {frameMat}
+      </mesh>
+      <mesh position={[x, 0.025, (curl.knee.z + seatBack) / 2]}>
+        <boxGeometry args={[0.08, 0.05, seatBack - curl.knee.z + 0.3]} />
+        {frameMat}
+      </mesh>
+      {rollers(curl.thighPad.y, curl.thighPad.z)}
+      <mesh position={[x, curl.thighPad.y, curl.thighPad.z]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.015, 0.015, 2 * P.rollerInset + 0.02, 12]} />
+        {frameMat}
+      </mesh>
+      {/* The pivot, in line with the working knee, under the seat's front. */}
+      <mesh position={[x, curl.knee.y, curl.knee.z]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.045, 0.045, 0.08, 24]} />
+        {frameMat}
+      </mesh>
+      <mesh position={[x, (curl.knee.y + seatTop - seatThick) / 2, curl.knee.z]}>
+        <boxGeometry args={[0.05, seatTop - seatThick - curl.knee.y, 0.05]} />
+        {frameMat}
+      </mesh>
+      <group ref={lever}>
+        <mesh name="arm">
+          <boxGeometry args={[0.04, 1, 0.05]} />
+          {frameMat}
+        </mesh>
+        {rollers(0, 0, true)}
+        <mesh name="rod" rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.015, 0.015, 2 * P.rollerInset + 0.02, 12]} />
           {frameMat}
         </mesh>
       </group>
@@ -1302,9 +1527,22 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
         span(group?.getObjectByName("link"), swivel, top);
       }
     }
-    if (g.pad && lift.legMachine && leverRef.current) {
+    if (g.pad && lift.standingCurl && leverRef.current) {
+      // The lever runs in the middle from the pivot down to its rollers, one each side.
+      const sc = lift.standingCurl;
+      const pivot = sc.knee.clone().setX(sc.lever);
+      const end = g.pad.clone().setX(sc.lever);
+      const part = (name: string) => leverRef.current?.getObjectByName(name);
+      span(part("arm"), pivot, end);
+      const half = LEG_CURL_STANDING.rollerInset + LEG_CURL_STANDING.rollerLength / 2;
+      part("roller-1")?.position.copy(end).setX(sc.lever - half);
+      part("roller1")?.position.copy(end).setX(sc.lever + half);
+      part("rod")?.position.copy(end);
+    }
+    const leverKnee = (lift.legMachine ?? lift.lyingCurl)?.knee;
+    if (g.pad && leverKnee && leverRef.current) {
       // The lever runs from the pivot to the pad, outside the right leg; the pad lies across.
-      const pivot = lift.legMachine.knee
+      const pivot = leverKnee
         .clone()
         .setX(-LEG_EXTENSION.pivotOut + 0.02);
       const end = g.pad.clone().setX(pivot.x);
@@ -1347,7 +1585,9 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
     const row = exercise === "row";
     const upright = exercise === "uprightRow" || exercise === "uprightRowDumbbell";
     const facePull = exercise === "facePull";
-    const legExt = exercise === "legExtension";
+    const standingCurl = exercise === "legCurlStanding";
+    const legExt = exercise === "legExtension" || exercise === "legCurlSeated" || exercise === "legCurlLying" || standingCurl;
+    const lying = exercise === "legCurlLying";
     let thrustPins: Record<(typeof PRESS_PINS)[number], THREE.Vector3> | null = null;
     if (exercise === "hipThrust" && g.barbell) {
       // Lying back on the bench: the pins sit beside the body, where each view can see them.
@@ -1365,9 +1605,11 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
         : lift.pullBar
           ? worldPos(rig.l.ball) // the feet hang
           : worldPos(rig.l.ball).setY(0.03),
-      back: worldPos(rig.spine3).addScaledVector(chestFront, -0.14),
+      back: lying
+        ? worldPos(rig.pelvis).add(new THREE.Vector3(0, 0.14, 0)) // on the buttocks, pressed down
+        : worldPos(rig.spine3).addScaledVector(chestFront, -0.14),
       elbow: legExt
-        ? worldPos(rig.l.calf).add(new THREE.Vector3(0.09, 0, 0)) // beside the knee, in line with the pivot
+        ? worldPos(rig.l.calf).add(new THREE.Vector3(0.09, lying ? 0.03 : 0, 0)) // beside the knee, in line with the pivot
         : overhead
         ? worldPos(arm.lowerarm).add(
             new THREE.Vector3(arm.sign * 0.06, 0.03, 0.03),
@@ -1409,7 +1651,13 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
                   ? new THREE.Vector3(-0.02, 0.12, 0)
                   : new THREE.Vector3(0.1, 0.08, 0),
               ), // above the hand with the arms out: outside it would leave the frame
-      core: legExt
+      core: standingCurl && lift.standingCurl
+        ? lift.standingCurl.thighPad.clone().add(new THREE.Vector3(-0.1, 0.08, -0.02)) // on the front of the thigh, by the upper roller
+        : lying
+        ? worldPos(rig.l.thigh).lerp(worldPos(rig.l.calf), 0.5).add(new THREE.Vector3(0, 0.09, 0)) // on the back of the thigh, facing up
+        : exercise === "legCurlSeated"
+        ? worldPos(rig.l.thigh).lerp(worldPos(rig.l.calf), 0.5).add(new THREE.Vector3(0.09, 0.02, 0)) // beside the thigh, by its back
+        : legExt
         ? worldPos(rig.l.thigh).lerp(worldPos(rig.l.calf), 0.5).add(new THREE.Vector3(0, 0.08, 0)) // on the front of the thigh
         : worldPos(rig.spine1).addScaledVector(chestFront, 0.16),
     };
@@ -1467,6 +1715,10 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
           <MachineHandle inner={left} />
           <MachineHandle inner={right} />
         </>
+      ) : lift.standingCurl ? (
+        <StandingLegCurlMachine curl={lift.standingCurl} lever={leverRef} />
+      ) : lift.lyingCurl ? (
+        <LyingLegCurlMachine curl={lift.lyingCurl} lever={leverRef} />
       ) : lift.legMachine ? (
         <LegExtensionMachine machine={lift.legMachine} lever={leverRef} />
       ) : lift.machine ? (

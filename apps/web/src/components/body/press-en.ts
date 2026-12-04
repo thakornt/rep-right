@@ -161,6 +161,60 @@ export const PRESS_CONTENT_EN: Record<PressExercise, PressContent> = {
       "If you feel a sharp or unusual pain in your knee, stop right away and talk to a professional.",
     ],
   },
+  legCurlSeated: {
+    cues: {
+      feet: "Move the leg pad behind your lower calves, just above your heels. Start with your legs almost straight.",
+      back: "Sit with your back against the backrest and lower the thigh pad firmly onto your thighs just above the knees. Keep your bottom on the seat; don't lift your hips.",
+      elbow: "Move the backrest in or out until your knees line up with the machine's pivot (the round point the arm turns around).",
+      dumbbell: "Hold the handles beside the seat to keep yourself still on it.",
+      core: "Bend your knees quickly as you breathe out, pulling your heels down and back toward the seat, until your knees are bent about 90 degrees. Squeeze the back of your thighs for a moment, then let back slowly as you breathe in, until your legs are almost straight. Don't let the weight crash.",
+    },
+    top: "Knees fully bent",
+    bottom: "Legs straight",
+    rising: "Bending",
+    lowering: "Letting back",
+    notice: [
+      `${NOT_EXACT} leg lengths differ. Adjust the backrest, the thigh pad and the leg pad every time you use the machine.`,
+      "Bend your knees as far as your hips stay on the seat. No need to go as deep as the model.",
+      "If you feel a sharp or unusual pain in your knee or the back of your thigh, stop right away and talk to a professional.",
+    ],
+  },
+  legCurlStanding: {
+    cues: {
+      feet: "The lower roller sits behind your ankle, just above your heel. Start with your leg almost straight.",
+      back: "Use the roller on the opposite side from the working leg (left leg: the roller on the right of the machine's arm). Stand off to that side so your other leg is outside the machine and the arm doesn't hit it as it rises. Stand tall; don't lean forward.",
+      elbow: "Stand on a weight plate if you need to, so the working knee lines up with the machine's pivot (the round point the arm turns around).",
+      dumbbell: "Hold the frame or the backrest for balance only. Don't pull yourself with it.",
+      core: "Keep your thigh upright against the upper roller. Bend your knee quickly as you breathe out, pulling your heel back and up. Squeeze the back of your thigh for a moment, then let back slowly as you breathe in. Don't bring your thigh forward. Finish the set, then switch legs.",
+    },
+    top: "Knee fully bent",
+    bottom: "Leg straight",
+    rising: "Bending",
+    lowering: "Letting back",
+    notice: [
+      `${NOT_EXACT} heights differ. Adjust what you stand on (a weight plate under your foot) so your knee lines up with the pivot every time.`,
+      "Bend your knee as far as your thigh stays upright. If your thigh starts coming forward, you're bending too far or the weight is too heavy.",
+      "If you feel a sharp or unusual pain in your knee, the back of your thigh or your lower back, stop right away and talk to a professional.",
+    ],
+  },
+  legCurlLying: {
+    cues: {
+      feet: "The leg pad sits behind your ankles, just above your heels. Start with your legs almost straight.",
+      back: "Lie face down with your hips and thighs pressed into the bench the whole time. Don't lift your bottom as you bend your knees, and don't arch your back.",
+      elbow: "Slide so your knees are just past the end of the bench and line up with the machine's pivot (the round point the arm turns around).",
+      dumbbell: "Hold the handles just in front of the bench to keep yourself still. Look at the floor, neck straight.",
+      core: "Bend your knees quickly as you breathe out, pulling your heels up toward your bottom. Squeeze the back of your thighs for a moment, then let back slowly as you breathe in, until your legs are almost straight. Don't let the weight crash.",
+    },
+    top: "Knees fully bent",
+    bottom: "Legs straight",
+    rising: "Bending",
+    lowering: "Letting back",
+    notice: [
+      `${NOT_EXACT} leg lengths differ. Set the leg pad behind your ankles every time you use the machine.`,
+      "Bend your knees as far as your hips stay on the bench. If your bottom lifts, you're bending too far or the weight is too heavy.",
+      "If you feel a sharp or unusual pain in your knee, the back of your thigh or your lower back, stop right away and talk to a professional.",
+    ],
+  },
   uprightRow: {
     cues: {
       feet: UPRIGHT_ROW_FEET,
