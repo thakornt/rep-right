@@ -60,6 +60,7 @@ export const SLUGS_WITH_3D = new Set([
   "romanian-deadlift",
   "face-pull",
   "leg-extension",
+  "leg-curl",
   "pull-up",
   "upright-row",
   "hip-thrust",

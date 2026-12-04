@@ -60,6 +60,7 @@ export function ExerciseDetail({
   const OVERHEAD_EXTENSION_TOOLS = localizedWays(WAYS.OVERHEAD_EXTENSION_TOOLS, locale);
   const UPRIGHT_ROW_TOOLS = localizedWays(WAYS.UPRIGHT_ROW_TOOLS, locale);
   const SPLIT_SQUAT_WAYS = localizedWays(WAYS.SPLIT_SQUAT_WAYS, locale);
+  const LEG_CURL_WAYS = localizedWays(WAYS.LEG_CURL_WAYS, locale);
   // The lat pulldown's grip, an option on its page; its cues and mistakes follow it.
   const [grip, setGrip] = useState(LAT_PULLDOWN_GRIPS[0].key);
   const pulldown = slug === "lat-pulldown";
@@ -81,6 +82,9 @@ export function ExerciseDetail({
   // The Bulgarian split squat, the same way: upright for the front of the thigh, or leaning for the buttocks.
   const [splitWay, setSplitWay] = useState(SPLIT_SQUAT_WAYS[0].key);
   const split = slug === "bulgarian-split-squat";
+  // The leg curl, the same way: seated on the leg extension's machine, or lying face down.
+  const [curlWay, setCurlWay] = useState(LEG_CURL_WAYS[0].key);
+  const legCurl = slug === "leg-curl";
   const form = pulldown
     ? LAT_PULLDOWN_GRIPS.find((g) => g.key === grip)!.form
     : pullUp
@@ -95,7 +99,9 @@ export function ExerciseDetail({
               ? UPRIGHT_ROW_TOOLS.find((t) => t.key === rowTool)!.form
               : split
                 ? SPLIT_SQUAT_WAYS.find((w) => w.key === splitWay)!.form
-                : ownForm;
+                : legCurl
+                  ? LEG_CURL_WAYS.find((w) => w.key === curlWay)!.form
+                  : ownForm;
 
   const name = staticName ? { name_th: staticName.th, name_en: staticName.en } : exercise;
 
@@ -118,7 +124,14 @@ export function ExerciseDetail({
     <WaySwitch ways={OVERHEAD_EXTENSION_TOOLS.map((t) => [t.key, t.label] as const)} value={tool} onChange={setTool} />
   );
   const viewer =
-    split ? (
+    legCurl ? (
+      <PressViewer
+        key={curlWay}
+        exercise={curlWay === "lying" ? "legCurlLying" : curlWay === "standing" ? "legCurlStanding" : "legCurlSeated"}
+        steps={steps}
+        switcher={<WaySwitch ways={LEG_CURL_WAYS.map((w) => [w.key, w.label] as const)} value={curlWay} onChange={setCurlWay} />}
+      />
+    ) : split ? (
       <PressViewer
         key={splitWay}
         exercise={splitWay === "glutes" ? "splitSquatGlutes" : "splitSquat"}

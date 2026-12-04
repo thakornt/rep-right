@@ -43,6 +43,20 @@ export const LEG_EXTENSION = {
   cameraReach: 0.6,
 };
 
+// The seated leg curl on the same machine, set the other way: the leg pad moved from the front of
+// the shins to behind the lower calves, just above the heels, and a second pad lowered onto the
+// thighs just above the knees so the hips can't lift. Seated as for the extension, the knee in
+// line with the pivot; the knee bends from nearly straight, pulling the heels down and back under
+// the seat, the ankle on an arc about the knee. Nothing else moves.
+// Depth 0 = the knees bent (the work done), 1 = the legs nearly straight, as with the other lifts.
+export const LEG_CURL_SEATED = {
+  kneeStraight: 10, // degrees the knee is still bent at the start: nearly straight, not locked
+  kneeBent: 95, // degrees it bends at the end of the curl: about 90 or a little past, as the extension's start, where the seat's edge is fitted
+  calfBack: 0.045, // metres from the shin's line to the back of the calf, low down just above the heel
+  thighPadAt: 0.82, // share of the thigh from the hip where the hold-down pad sits: just above the knee
+  thighPadRadius: 0.045, // metres
+};
+
 export type LegExtensionRig = {
   rig: Rig;
   l: PressSide;
@@ -52,6 +66,8 @@ export type LegExtensionRig = {
   knee: THREE.Vector3; // the knee joint: the machine's pivot lines up with it
   seatFront: number; // metres forward of the hips where the seat ends: at the back of the knee, so the calf clears it bent
   handles: { at: THREE.Vector3; dir: THREE.Vector3 }[]; // each handle where the fist closes on it, along the hole through the fist
+  curl: boolean; // set for the seated leg curl: the pad behind the calves, a pad over the thighs
+  thighPad: THREE.Vector3; // the curl's hold-down pad's axis, across the thighs just above the knees
 };
 
 const SEAT_BELOW_KNEE = 0.04; // metres below the knee joint where the calf begins, for the seat's edge
@@ -62,12 +78,13 @@ const UP = new THREE.Vector3(0, 1, 0);
 const FRONT = new THREE.Vector3(0, 0, 1);
 
 // Call once with the body at rest.
-export function readLegExtensionRig(root: THREE.Object3D): LegExtensionRig {
+export function readLegExtensionRig(root: THREE.Object3D, curl = false): LegExtensionRig {
   const rig = readRig(root);
-  const out: LegExtensionRig = { rig, l: readSide(root, rig, "l"), r: readSide(root, rig, "r"), seatY: 0, backAt: 0, knee: new THREE.Vector3(), seatFront: 0, handles: [] };
+  const out: LegExtensionRig = { rig, l: readSide(root, rig, "l"), r: readSide(root, rig, "r"), seatY: 0, backAt: 0, knee: new THREE.Vector3(), seatFront: 0, handles: [], curl, thighPad: new THREE.Vector3() };
+  const bentMost = curl ? 0 : 1;
 
   // Fit the seat and the back pad to this body as it sits.
-  poseLegExtension(out, 1);
+  poseLegExtension(out, bentMost);
   const body = readBody(root);
   const p = new THREE.Vector3();
   const hip = worldPos(rig.pelvis);
@@ -93,8 +110,22 @@ export function readLegExtensionRig(root: THREE.Object3D): LegExtensionRig {
     if (p.y < out.knee.y - SEAT_BELOW_KNEE && p.y > seatY + slope * p.z - 0.15 && p.z > out.knee.z - CALF_REACH) calfBack = Math.min(calfBack, p.z);
   });
   out.seatFront = calfBack - SEAT_GAP;
+  // The curl's hold-down pad rests on the tops of the thighs just above the knees.
+  const thighAngle = deg(LEG_EXTENSION.thighRise + LEG_EXTENSION.recline);
+  const thighDir = new THREE.Vector3(0, Math.sin(thighAngle), Math.cos(thighAngle));
+  const thighUp = new THREE.Vector3(0, Math.cos(thighAngle), -Math.sin(thighAngle));
+  const hipJoint = worldPos(rig.l.thigh).setX(0);
+  const padAlong = rig.l.thighLen * LEG_CURL_SEATED.thighPadAt;
+  let thighTop = -Infinity;
+  body.part.forEach((part, i) => {
+    if (part !== "legL" && part !== "legR") return;
+    body.mesh.getVertexPosition(i, p).applyMatrix4(body.mesh.matrixWorld);
+    const d = p.clone().setX(0).sub(hipJoint);
+    if (Math.abs(d.dot(thighDir) - padAlong) < 0.04) thighTop = Math.max(thighTop, d.dot(thighUp));
+  });
+  out.thighPad = hipJoint.addScaledVector(thighDir, padAlong).addScaledVector(thighUp, thighTop + LEG_CURL_SEATED.thighPadRadius);
   // Now the seat is known, where the fists close on the handles.
-  const held = poseLegExtension(out, 1);
+  const held = poseLegExtension(out, bentMost);
   out.handles = [held.l, held.r].map((h) => ({ at: h.grip.clone(), dir: h.handle.clone() }));
   for (const [b, r] of rig.rest) {
     b.quaternion.copy(r.q);
@@ -109,7 +140,10 @@ export function readLegExtensionRig(root: THREE.Object3D): LegExtensionRig {
 export const seatDir = () => new THREE.Vector3(0, Math.sin(deg(LEG_EXTENSION.recline)), Math.cos(deg(LEG_EXTENSION.recline)));
 export const seatTopAt = (ext: LegExtensionRig, z: number) => ext.seatY + Math.tan(deg(LEG_EXTENSION.recline)) * z;
 
-export const kneeBendAt = (depth: number) => LEG_EXTENSION.kneeTop + (LEG_EXTENSION.kneeBottom - LEG_EXTENSION.kneeTop) * depth;
+export const kneeBendAt = (depth: number, curl = false) =>
+  curl
+    ? LEG_CURL_SEATED.kneeBent + (LEG_CURL_SEATED.kneeStraight - LEG_CURL_SEATED.kneeBent) * depth
+    : LEG_EXTENSION.kneeTop + (LEG_EXTENSION.kneeBottom - LEG_EXTENSION.kneeTop) * depth;
 
 export function poseLegExtension(ext: LegExtensionRig, depth: number) {
   const { rig } = ext;
@@ -131,7 +165,7 @@ export function poseLegExtension(ext: LegExtensionRig, depth: number) {
 
   // The thigh lies along the seat, the shin turns about the knee.
   const thighAngle = deg(P.thighRise + P.recline);
-  const shinAngle = thighAngle - deg(kneeBendAt(depth));
+  const shinAngle = thighAngle - deg(kneeBendAt(depth, ext.curl));
   const thighDir = new THREE.Vector3(0, Math.sin(thighAngle), Math.cos(thighAngle));
   const shinDir = new THREE.Vector3(0, Math.sin(shinAngle), Math.cos(shinAngle));
   // The front of the shin: square to it, on the knee's front side.
@@ -145,7 +179,10 @@ export function poseLegExtension(ext: LegExtensionRig, depth: number) {
     const ankle = knee.clone().addScaledVector(shinDir, s.shinLen);
     twoBoneIK(s.thigh, s.calf, s.foot, s.thighLen, s.shinLen, ankle, UP.clone().add(FRONT));
     keepHinge(s, ankle);
-    pad = worldPos(s.calf).addScaledVector(shinDir, s.shinLen * P.padAt).addScaledVector(shinFront, P.shinFront + P.padRadius).setX(0);
+    // The extension's pad sits on the front of the shin; the curl's behind the calf.
+    pad = ext.curl
+      ? worldPos(s.calf).addScaledVector(shinDir, s.shinLen * P.padAt).addScaledVector(shinFront, -(LEG_CURL_SEATED.calfBack + P.padRadius)).setX(0)
+      : worldPos(s.calf).addScaledVector(shinDir, s.shinLen * P.padAt).addScaledVector(shinFront, P.shinFront + P.padRadius).setX(0);
 
     // The arm hangs along the trunk's line, the elbow bent a little and pointing back, and the
     // hand closes on a handle that runs parallel to the seat, thumb forward along it. The handle

@@ -5,7 +5,7 @@ import type { Activation } from "./squat";
 export const PRESS_PINS = ["feet", "back", "elbow", "dumbbell", "core"] as const;
 export type PressPin = (typeof PRESS_PINS)[number];
 
-export type PressExercise = "incline" | "shoulder" | "hammer" | "raise" | "squat" | "pulldown" | "pushdown" | "pushup" | "overheadOne" | "overheadTwo" | "overheadCable" | "row" | "crunch" | "rdl" | "facePull" | "legExtension" | "pulldownNeutral" | "pulldownSingle" | "pullUp" | "chinUp" | "uprightRow" | "uprightRowDumbbell" | "hipThrust" | "shrug" | "chestPress" | "splitSquat" | "splitSquatGlutes";
+export type PressExercise = "incline" | "shoulder" | "hammer" | "raise" | "squat" | "pulldown" | "pushdown" | "pushup" | "overheadOne" | "overheadTwo" | "overheadCable" | "row" | "crunch" | "rdl" | "facePull" | "legExtension" | "pulldownNeutral" | "pulldownSingle" | "pullUp" | "chinUp" | "uprightRow" | "uprightRowDumbbell" | "hipThrust" | "shrug" | "chestPress" | "splitSquat" | "splitSquatGlutes" | "legCurlSeated" | "legCurlLying" | "legCurlStanding";
 
 // Depth 0 = dumbbells up, 1 = dumbbells down.
 export function pressActivation(exercise: PressExercise, depth: number, phase: "down" | "up"): Activation[] {
@@ -51,6 +51,22 @@ export function pressActivation(exercise: PressExercise, depth: number, phase: "
       { region: "quads", role: "prime", amount: (0.45 + 0.55 * straight) * effort },
       { region: "abs", role: "stabilizer", amount: 0.25 }, // the trunk still on the back pad
       { region: "forearms", role: "stabilizer", amount: 0.3 }, // holding the handles, pulling into the seat
+    ];
+  }
+  if (exercise === "legCurlSeated" || exercise === "legCurlLying" || exercise === "legCurlStanding") {
+    // The back of the thigh bends the knee, hardest with it bent; the calf helps bend it. The rest
+    // of the body holds still: on the seat under the thigh pad, or with the hips pressed into the
+    // bench lying down.
+    const bent = 1 - depth;
+    const lying = exercise === "legCurlLying";
+    const standing = exercise === "legCurlStanding";
+    return [
+      { region: "hamstrings", role: "prime", amount: (0.45 + 0.55 * bent) * effort },
+      { region: "calves", role: "synergist", amount: (0.2 + 0.3 * bent) * effort },
+      ...(lying ? [{ region: "glutes" as const, role: "stabilizer" as const, amount: 0.25 }] : []), // the hips pressed into the bench
+      ...(standing ? [{ region: "glutes" as const, role: "stabilizer" as const, amount: 0.3 }] : []), // balancing on the standing leg, the hips square
+      { region: "abs", role: "stabilizer", amount: 0.25 },
+      { region: "forearms", role: "stabilizer", amount: 0.3 }, // holding the handles
     ];
   }
   if (exercise === "uprightRow" || exercise === "uprightRowDumbbell") {
@@ -444,6 +460,60 @@ export const PRESS_CONTENT: Record<
       "ร่างกายแต่ละคนไม่เหมือนกัน ความยาวขาไม่เท่ากัน จึงต้องปรับเบาะนั่งและเบาะรองหน้าแข้งทุกครั้งที่ใช้เครื่อง",
       "เหยียดขาเท่าที่เข่ายังสบาย ไม่ต้องล็อกเข่าตึงสุด",
       "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  legCurlSeated: {
+    cues: {
+      feet: "ย้ายเบาะรองขาไปไว้หลังน่องส่วนล่าง เหนือส้นเท้าเล็กน้อย เริ่มจากขาเกือบเหยียดตรง",
+      back: "นั่งหลังพิงพนัก ลดเบาะกดต้นขาลงมาทับต้นขาเหนือเข่าให้แน่น ก้นแนบเบาะตลอด ไม่ยกสะโพก",
+      elbow: "ปรับพนักพิงเข้าออกจนเข่าตรงกับแกนหมุนของเครื่อง (จุดกลมที่แขนเครื่องหมุนรอบ)",
+      dumbbell: "จับที่จับข้างเบาะไว้ ใช้ดึงตัวให้นิ่งกับเบาะ",
+      core: "งอเข่าดึงส้นเท้าลงและเข้าหาใต้เบาะเร็ว ๆ พร้อมหายใจออก จนเข่างอราว 90 องศา เกร็งต้นขาหลังค้างไว้ครู่หนึ่ง แล้วปล่อยกลับช้า ๆ พร้อมหายใจเข้า จนขาเกือบตรง ไม่ปล่อยให้น้ำหนักกระแทก",
+    },
+    top: "งอเข่าสุด",
+    bottom: "เหยียดขาสุด",
+    rising: "กำลังงอเข่า",
+    lowering: "กำลังปล่อยกลับ",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ความยาวขาไม่เท่ากัน จึงต้องปรับพนักพิง เบาะกดต้นขา และเบาะรองขาทุกครั้งที่ใช้เครื่อง",
+      "งอเข่าเท่าที่สะโพกยังแนบเบาะ ไม่ต้องฝืนให้ลึกเท่าโมเดล",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่าหรือต้นขาหลัง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  legCurlStanding: {
+    cues: {
+      feet: "ลูกกลิ้งล่างอยู่หลังข้อเท้า เหนือส้นเท้าเล็กน้อย เริ่มจากขาเกือบเหยียดตรง",
+      back: "ใช้ลูกกลิ้งฝั่งตรงข้ามกับขาที่ทำ (ทำขาซ้าย ใช้ลูกกลิ้งฝั่งขวาของแขนเครื่อง) ยืนเยื้องให้ขาอีกข้างอยู่นอกเครื่อง แขนเครื่องจะได้ไม่ชนขาตอนงอขึ้น ยืนตัวตรง ไม่โน้มตัวไปข้างหน้า",
+      elbow: "ยืนบนแผ่นน้ำหนักถ้าจำเป็น จนเข่าข้างที่ทำตรงกับแกนหมุนของเครื่อง (จุดกลมที่แขนเครื่องหมุนรอบ)",
+      dumbbell: "จับโครงเครื่องหรือพนักพิงไว้ ใช้ทรงตัวเท่านั้น ไม่ดึงตัวช่วย",
+      core: "ต้นขาตั้งตรง แนบลูกกลิ้งบนตลอด งอเข่าดึงส้นเท้าไปข้างหลังและขึ้นเร็ว ๆ พร้อมหายใจออก เกร็งต้นขาหลังค้างไว้ครู่หนึ่ง แล้วปล่อยกลับช้า ๆ พร้อมหายใจเข้า ไม่ยกต้นขาไปข้างหน้า ทำครบแล้วสลับขา",
+    },
+    top: "งอเข่าสุด",
+    bottom: "เหยียดขาสุด",
+    rising: "กำลังงอเข่า",
+    lowering: "กำลังปล่อยกลับ",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ความสูงไม่เท่ากัน จึงต้องปรับความสูงที่ยืน (แผ่นน้ำหนักใต้เท้า) ให้เข่าตรงกับแกนหมุนทุกครั้ง",
+      "งอเข่าเท่าที่ต้นขายังตั้งตรง ถ้าต้นขาเริ่มยกไปข้างหน้า แปลว่างอเกินหรือน้ำหนักมากไป",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า ต้นขาหลัง หรือหลังล่าง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  legCurlLying: {
+    cues: {
+      feet: "เบาะรองขาอยู่หลังข้อเท้า เหนือส้นเท้าเล็กน้อย เริ่มจากขาเกือบเหยียดตรง",
+      back: "นอนคว่ำ สะโพกและต้นขากดแนบเบาะตลอด ไม่ยกก้นขึ้นตอนงอเข่า หลังไม่แอ่น",
+      elbow: "เลื่อนตัวให้เข่าพ้นขอบเบาะเล็กน้อย และตรงกับแกนหมุนของเครื่อง (จุดกลมที่แขนเครื่องหมุนรอบ)",
+      dumbbell: "จับที่จับหน้าเบาะไว้ ใช้ยึดตัวให้นิ่ง มองลงพื้น คอตรง",
+      core: "งอเข่าดึงส้นเท้าขึ้นหาก้นเร็ว ๆ พร้อมหายใจออก เกร็งต้นขาหลังค้างไว้ครู่หนึ่ง แล้วปล่อยกลับช้า ๆ พร้อมหายใจเข้า จนขาเกือบตรง ไม่ปล่อยให้น้ำหนักกระแทก",
+    },
+    top: "งอเข่าสุด",
+    bottom: "เหยียดขาสุด",
+    rising: "กำลังงอเข่า",
+    lowering: "กำลังปล่อยกลับ",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ความยาวขาไม่เท่ากัน จึงต้องปรับเบาะรองขาให้อยู่หลังข้อเท้าทุกครั้งที่ใช้เครื่อง",
+      "งอเข่าเท่าที่สะโพกยังแนบเบาะ ถ้าก้นลอยขึ้น แปลว่างอเกินหรือน้ำหนักมากไป",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่เข่า ต้นขาหลัง หรือหลังล่าง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
     ],
   },
   uprightRow: {
