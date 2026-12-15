@@ -5,7 +5,7 @@ import type { Activation } from "./squat";
 export const PRESS_PINS = ["feet", "back", "elbow", "dumbbell", "core"] as const;
 export type PressPin = (typeof PRESS_PINS)[number];
 
-export type PressExercise = "incline" | "shoulder" | "hammer" | "raise" | "squat" | "pulldown" | "pushdown" | "pushup" | "overheadOne" | "overheadTwo" | "overheadCable" | "row" | "crunch" | "rdl" | "facePull" | "legExtension" | "pulldownNeutral" | "pulldownSingle" | "pullUp" | "chinUp" | "uprightRow" | "uprightRowDumbbell" | "hipThrust" | "shrug" | "chestPress" | "splitSquat" | "splitSquatGlutes" | "legCurlSeated" | "legCurlLying" | "legCurlStanding";
+export type PressExercise = "incline" | "shoulder" | "hammer" | "bicepsCurl" | "bicepsCurlBarbell" | "raise" | "squat" | "pulldown" | "pushdown" | "pushup" | "overheadOne" | "overheadTwo" | "overheadCable" | "row" | "crunch" | "rdl" | "facePull" | "legExtension" | "pulldownNeutral" | "pulldownSingle" | "pullUp" | "chinUp" | "uprightRow" | "uprightRowDumbbell" | "hipThrust" | "shrug" | "chestPress" | "splitSquat" | "splitSquatGlutes" | "legCurlSeated" | "legCurlLying" | "legCurlStanding";
 
 // Depth 0 = dumbbells up, 1 = dumbbells down.
 export function pressActivation(exercise: PressExercise, depth: number, phase: "down" | "up"): Activation[] {
@@ -268,6 +268,18 @@ export function pressActivation(exercise: PressExercise, depth: number, phase: "
       { region: "erectors", role: "stabilizer", amount: 0.5 }, // holding the lean
       { region: "glutes", role: "stabilizer", amount: 0.3 },
       { region: "hamstrings", role: "stabilizer", amount: 0.3 },
+    ];
+  }
+  if (exercise === "bicepsCurl" || exercise === "bicepsCurlBarbell") {
+    // Hardest with the forearm level, when the weight pulls straight across it.
+    const hold = Math.sin(Math.PI * Math.min(1, depth * 1.1));
+    return [
+      { region: "biceps", role: "prime", amount: (0.55 + 0.45 * hold) * effort }, // palms up: the biceps does the most
+      { region: "forearms", role: "synergist", amount: (0.35 + 0.3 * hold) * effort },
+      { region: "delt_front", role: "stabilizer", amount: 0.3 }, // holding the elbows where they are
+      { region: "upper_back", role: "stabilizer", amount: 0.35 },
+      { region: "abs", role: "stabilizer", amount: 0.35 },
+      { region: "erectors", role: "stabilizer", amount: 0.35 },
     ];
   }
   if (exercise === "hammer") {
@@ -764,6 +776,40 @@ export const PRESS_CONTENT: Record<
       "ร่างกายแต่ละคนไม่เหมือนกัน มุมศอกและระยะที่ลดลงจึงต่างกันได้ ไม่ต้องให้เหมือนโมเดลเป๊ะ",
       "ลดลงเท่าที่ไหล่ยังสบายและสะบักยังแนบพนัก ตรงนั้นคือระยะที่เหมาะกับคุณตอนนี้",
       "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่ไหล่ ศอก หรือข้อมือ ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  bicepsCurl: {
+    cues: {
+      feet: "ยืนเท้ากว้างประมาณช่วงสะโพก น้ำหนักลงเต็มเท้า ตัวไม่โยกเพื่อช่วยยก",
+      back: "ยืนตัวตรง ไหล่ลงไม่ห่อ ไม่เอนตัวไปข้างหลังหรือเหวี่ยงตัวตอนยก",
+      elbow: "ดันศอกมาข้างหน้าเล็กน้อยตั้งแต่เริ่ม แล้วให้ศอกอยู่ที่เดิมเป็นจุดหมุนจุดเดียว ลดลงจนแขนเกือบตรงแต่ไม่ล็อกศอก",
+      dumbbell: "หงายฝ่ามือไปข้างหน้าตลอดทาง ข้อมือตรง ยกจนแขนท่อนล่างเกือบตั้ง แต่หยุดก่อนตั้งตรง หน้าแขนจะยังออกแรงอยู่",
+      core: "เกร็งท้องเบา ๆ ให้ลำตัวนิ่ง ยกขึ้นหายใจออก ลดลงช้า ๆ หายใจเข้า ถ้าต้องเหวี่ยงตัวช่วย แปลว่าน้ำหนักอาจมากไป",
+    },
+    top: "ยกขึ้นสุด",
+    bottom: "ลดลงสุด",
+    rising: "กำลังยกขึ้น",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ศอกงอได้ไม่เท่ากัน ไม่ต้องให้เหมือนโมเดลเป๊ะ",
+      "ยกเท่าที่ศอกยังอยู่ที่เดิมและข้อมือยังตรง ตรงนั้นคือระยะที่เหมาะกับคุณตอนนี้",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่ศอก ข้อมือ หรือไหล่ ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
+    ],
+  },
+  bicepsCurlBarbell: {
+    cues: {
+      feet: "ยืนเท้ากว้างประมาณช่วงสะโพก น้ำหนักลงเต็มเท้า ตัวไม่โยกเพื่อช่วยยก",
+      back: "ยืนตัวตรง ไม่โยกตัวหรือเอนหลังเหวี่ยงบาร์ขึ้น เพราะทำให้ปวดหลังได้",
+      elbow: "ศอกแนบข้างลำตัวและอยู่ที่เดิมตลอด ข้อศอกเป็นจุดหมุนจุดเดียว ไม่ดันศอกไปข้างหน้าตอนยก ลดลงจนแขนเกือบตรงแต่ไม่ล็อกศอก",
+      dumbbell: "จับบาร์หงายมือ กว้างประมาณช่วงไหล่ ข้อมือตรง ยกบาร์ขึ้นมาถึงระดับอก",
+      core: "เกร็งท้องให้ลำตัวนิ่ง ยกขึ้นหายใจออก ลดลงช้า ๆ หายใจเข้า",
+    },
+    top: "ยกขึ้นสุด",
+    bottom: "ลดลงสุด",
+    rising: "กำลังยกขึ้น",
+    notice: [
+      "ร่างกายแต่ละคนไม่เหมือนกัน ความกว้างมือที่สบายจึงต่างกันได้ ไม่ต้องให้เหมือนโมเดลเป๊ะ",
+      "ยกเท่าที่ศอกยังอยู่ที่เดิมและตัวยังนิ่ง ถ้าต้องโยกตัวช่วย ให้ลดน้ำหนักลง",
+      "ถ้ารู้สึกเจ็บแปลบหรือปวดผิดปกติที่ศอก ข้อมือ หรือหลัง ให้หยุดทันที และปรึกษาผู้เชี่ยวชาญ",
     ],
   },
   hammer: {

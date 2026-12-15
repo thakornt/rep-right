@@ -107,7 +107,8 @@ export function PressViewer({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
-        {exercise === "hammer" ? (
+        {switcher}
+        {(exercise === "hammer" || exercise === "bicepsCurl") && (
           <WaySwitch
             ways={curlWays}
             value={alternate}
@@ -116,8 +117,6 @@ export function PressViewer({
               setAlternate(value);
             }}
           />
-        ) : (
-          switcher
         )}
         <div className="relative mx-4 h-[min(68vh,560px)] overflow-hidden rounded-3xl border border-faint/50 bg-inset shadow-inset sm:mx-0">
           <PressScene

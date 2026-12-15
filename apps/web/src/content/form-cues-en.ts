@@ -10,6 +10,7 @@ import {
   OVERHEAD_PRESS_WAYS,
   PULL_UP_GRIPS,
   UPRIGHT_ROW_TOOLS,
+  BICEPS_CURL_TOOLS,
   SPLIT_SQUAT_WAYS,
   LEG_CURL_WAYS,
   type FormCues,
@@ -313,6 +314,35 @@ type Way = { key: string; label: string; form: FormCues };
 
 // The options on some exercises' pages, in the same order as the Thai lists.
 const WAYS_EN = new Map<Way[], Way[]>([
+  [
+    BICEPS_CURL_TOOLS,
+    [
+      {
+        key: "dumbbell",
+        label: "Dumbbells",
+        form: {
+          cues: [
+            "Hold a dumbbell in each hand, palms facing forward, elbows pushed a little forward.",
+            "Bend your elbows to lift, keeping them where they are. Stop before your forearms are upright. Lift both together or one arm at a time.",
+            "Lower slowly until your arms are almost straight.",
+          ],
+          mistakes: ["Elbows moving around as you lift, or swinging your body", "Lifting until your forearms are upright, where your biceps stop working", "Not lowering all the way"],
+        },
+      },
+      {
+        key: "barbell",
+        label: "Barbell",
+        form: {
+          cues: [
+            "Hold the bar palms up, about shoulder-width apart, elbows by your sides.",
+            "Bend your elbows to bring the bar up to your chest, keeping your elbows where they are and your body still.",
+            "Lower slowly until your arms are almost straight.",
+          ],
+          mistakes: ["Rocking or leaning back to swing the bar up, which can hurt your back", "Pushing your elbows forward as you lift", "Not lowering all the way"],
+        },
+      },
+    ],
+  ],
   [
     LAT_PULLDOWN_GRIPS,
     [

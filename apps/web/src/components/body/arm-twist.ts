@@ -5,15 +5,25 @@
 // arm, all at the shoulder, and the arm's skin is shared among them by how far along the arm it sits.
 // Each frame they undo part of the arm's turn: none at the elbow, all of it at the shoulder, so the
 // turn spreads evenly along the arm. Bending and raising the arm are left as they were.
+//
+// The forearm has the same, for turning the palm up or down (owner, 2026-12-15): the model turns the
+// whole forearm at the elbow, so with the palm turned forward the skin at the elbow's crease twisted.
+// In the body the radius turns about the ulna along the forearm, and the elbow end barely turns. Its
+// twist bones sit at the elbow and undo all of the forearm's turn there and none at the wrist.
 
 import * as THREE from "three";
 
 const LEVELS = 4; // twist bones per arm: the turn changes by a quarter of it from one to the next
-const FROM = -0.1; // share of the arm's length, from the shoulder, where the skin starts taking the turn
-const TO = 0.85; // and where it has all of it
 const DONE = "armTwistAdded";
 
-const name = (tag: string, level: number) => `upperarm_twist${level}_${tag}`;
+// Each limb part that gets twist bones: the bone, the bone at its far end, and the share of its length,
+// from its near end, where the skin starts taking the turn and where it has all of it.
+const PARTS = [
+  { bone: "upperarm", end: "lowerarm", from: -0.1, to: 0.85, flag: "armTwist" },
+  { bone: "lowerarm", end: "hand", from: 0.05, to: 0.95, flag: "forearmTwist" },
+] as const;
+
+const name = (part: string, tag: string, level: number) => `${part}_twist${level}_${tag}`;
 
 // Call once on the loaded model, at its bind pose, before it is cloned.
 export function addArmTwist(root: THREE.Object3D) {
@@ -32,15 +42,15 @@ export function addArmTwist(root: THREE.Object3D) {
   const { position, skinIndex, skinWeight } = skin.geometry.attributes;
   const p = new THREE.Vector3();
 
-  for (const tag of ["l", "r"]) {
-    const upper = root.getObjectByName(`upperarm_${tag}`) as THREE.Bone;
-    const lower = root.getObjectByName(`lowerarm_${tag}`)!;
+  for (const part of PARTS) for (const tag of ["l", "r"]) {
+    const upper = root.getObjectByName(`${part.bone}_${tag}`) as THREE.Bone;
+    const lower = root.getObjectByName(`${part.end}_${tag}`)!;
     const at = bones.indexOf(upper);
     // Level 0 is the arm itself; level k undoes k / LEVELS of its turn.
     const level = [at];
     for (let k = 1; k <= LEVELS; k++) {
       const b = new THREE.Bone();
-      b.name = name(tag, k);
+      b.name = name(part.bone, tag, k);
       upper.add(b);
       level.push(bones.length);
       bones.push(b);
@@ -61,19 +71,19 @@ export function addArmTwist(root: THREE.Object3D) {
       }
       if (slot < 0) continue;
       p.fromBufferAttribute(position, i).applyMatrix4(skin.matrixWorld).sub(shoulder);
-      const t = THREE.MathUtils.clamp((p.dot(along) / length - FROM) / (TO - FROM), 0, 1);
+      const t = THREE.MathUtils.clamp((p.dot(along) / length - part.from) / (part.to - part.from), 0, 1);
       const x = (1 - t) * LEVELS; // which level this skin follows, between two
       const a = Math.floor(x);
-      const part = x - a;
+      const share = x - a;
       const w = skinWeight.getComponent(i, slot);
-      if (a >= LEVELS || part === 0 || free < 0) {
+      if (a >= LEVELS || share === 0 || free < 0) {
         skinIndex.setComponent(i, slot, level[Math.min(LEVELS, Math.round(x))]);
         continue;
       }
       skinIndex.setComponent(i, slot, level[a]);
-      skinWeight.setComponent(i, slot, w * (1 - part));
+      skinWeight.setComponent(i, slot, w * (1 - share));
       skinIndex.setComponent(i, free, level[a + 1]);
-      skinWeight.setComponent(i, free, w * part);
+      skinWeight.setComponent(i, free, w * share);
     }
   }
   skinIndex.needsUpdate = true;
@@ -88,13 +98,18 @@ export function enableArmTwist(root: THREE.Object3D, on = true) {
   root.userData.armTwist = on;
 }
 
+// The same for the forearm's twist bones, for lifts that turn the palm far from facing in.
+export function enableForearmTwist(root: THREE.Object3D, on = true) {
+  root.userData.forearmTwist = on;
+}
+
 // Set the twist bones from how the upper arms are turned now. `rest` is each arm's own rotation at
 // rest; the model is drawn from these bones, so call before drawing or reading the skin.
 export function driveArmTwist(root: THREE.Object3D, rest: Map<THREE.Object3D, THREE.Quaternion>) {
-  if (!root.userData.armTwist) return;
-  for (const tag of ["l", "r"]) {
-    const upper = root.getObjectByName(`upperarm_${tag}`);
-    const lower = root.getObjectByName(`lowerarm_${tag}`);
+  for (const part of PARTS) for (const tag of ["l", "r"]) {
+    if (!root.userData[part.flag]) continue;
+    const upper = root.getObjectByName(`${part.bone}_${tag}`);
+    const lower = root.getObjectByName(`${part.end}_${tag}`);
     const r = upper && rest.get(upper);
     if (!upper || !lower || !r) continue;
     // The arm's turn since rest, in its own frame, and the part of it about its length.
@@ -105,7 +120,7 @@ export function driveArmTwist(root: THREE.Object3D, rest: Map<THREE.Object3D, TH
     if (twist.w < 0) twist.set(-twist.x, -twist.y, -twist.z, -twist.w); // the short way round
     const undo = twist.invert();
     for (let k = 1; k <= LEVELS; k++) {
-      const b = upper.getObjectByName(name(tag, k));
+      const b = upper.getObjectByName(name(part.bone, tag, k));
       if (!b) continue;
       b.quaternion.identity().slerp(undo, k / LEVELS);
       b.updateMatrixWorld(true);
@@ -116,9 +131,9 @@ export function driveArmTwist(root: THREE.Object3D, rest: Map<THREE.Object3D, TH
 // Each arm's rotation at rest, read from a model just loaded, for driveArmTwist.
 export function armRest(root: THREE.Object3D) {
   const rest = new Map<THREE.Object3D, THREE.Quaternion>();
-  for (const tag of ["l", "r"]) {
-    const upper = root.getObjectByName(`upperarm_${tag}`);
-    if (upper) rest.set(upper, upper.quaternion.clone());
+  for (const part of PARTS) for (const tag of ["l", "r"]) {
+    const bone = root.getObjectByName(`${part.bone}_${tag}`);
+    if (bone) rest.set(bone, bone.quaternion.clone());
   }
   return rest;
 }

@@ -59,6 +59,7 @@ export function ExerciseDetail({
   const OVERHEAD_PRESS_WAYS = localizedWays(WAYS.OVERHEAD_PRESS_WAYS, locale);
   const OVERHEAD_EXTENSION_TOOLS = localizedWays(WAYS.OVERHEAD_EXTENSION_TOOLS, locale);
   const UPRIGHT_ROW_TOOLS = localizedWays(WAYS.UPRIGHT_ROW_TOOLS, locale);
+  const BICEPS_CURL_TOOLS = localizedWays(WAYS.BICEPS_CURL_TOOLS, locale);
   const SPLIT_SQUAT_WAYS = localizedWays(WAYS.SPLIT_SQUAT_WAYS, locale);
   const LEG_CURL_WAYS = localizedWays(WAYS.LEG_CURL_WAYS, locale);
   // The lat pulldown's grip, an option on its page; its cues and mistakes follow it.
@@ -79,6 +80,9 @@ export function ExerciseDetail({
   // The upright row, the same way: with a bar or a dumbbell in each hand.
   const [rowTool, setRowTool] = useState(UPRIGHT_ROW_TOOLS[0].key);
   const uprightRow = slug === "upright-row";
+  // The biceps curl, the same way: dumbbells or a bar.
+  const [curlTool, setCurlTool] = useState(BICEPS_CURL_TOOLS[0].key);
+  const bicepsCurl = slug === "biceps-curl";
   // The Bulgarian split squat, the same way: upright for the front of the thigh, or leaning for the buttocks.
   const [splitWay, setSplitWay] = useState(SPLIT_SQUAT_WAYS[0].key);
   const split = slug === "bulgarian-split-squat";
@@ -97,6 +101,8 @@ export function ExerciseDetail({
             ? OVERHEAD_EXTENSION_TOOLS.find((t) => t.key === tool)!.form
             : uprightRow
               ? UPRIGHT_ROW_TOOLS.find((t) => t.key === rowTool)!.form
+              : bicepsCurl
+                ? BICEPS_CURL_TOOLS.find((t) => t.key === curlTool)!.form
               : split
                 ? SPLIT_SQUAT_WAYS.find((w) => w.key === splitWay)!.form
                 : legCurl
@@ -137,6 +143,13 @@ export function ExerciseDetail({
         exercise={splitWay === "glutes" ? "splitSquatGlutes" : "splitSquat"}
         steps={steps}
         switcher={<WaySwitch ways={SPLIT_SQUAT_WAYS.map((w) => [w.key, w.label] as const)} value={splitWay} onChange={setSplitWay} />}
+      />
+    ) : bicepsCurl ? (
+      <PressViewer
+        key={curlTool}
+        exercise={curlTool === "barbell" ? "bicepsCurlBarbell" : "bicepsCurl"}
+        steps={steps}
+        switcher={<WaySwitch ways={BICEPS_CURL_TOOLS.map((t) => [t.key, t.label] as const)} value={curlTool} onChange={setCurlTool} />}
       />
     ) : uprightRow ? (
       <PressViewer
