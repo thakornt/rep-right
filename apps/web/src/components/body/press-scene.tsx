@@ -47,7 +47,7 @@ import {
 } from "./pose-pulldown-variants";
 import { posePullUp, PULL_UP, readPullUpRig } from "./pose-pullup";
 import { enableShoulderCorrectives } from "./shoulder-correctives";
-import { enableArmTwist } from "./arm-twist";
+import { enableArmTwist, enableForearmTwist } from "./arm-twist";
 import {
   LEG_CURL_SEATED,
   LEG_EXTENSION,
@@ -94,6 +94,7 @@ import { DUMBBELL_RDL, poseRdl, readRdlRig } from "./pose-rdl";
 import { DUMBBELL_ROW, poseRow, readRowRig } from "./pose-row";
 import { LATERAL_RAISE, poseRaise, readRaiseRig } from "./pose-raise";
 import { DUMBBELL_SHRUG, poseShrug, readShrugRig, shrugMush, shrugSculpt } from "./pose-shrug";
+import { BICEPS_CURL, bicepsCurlBulge, poseBicepsCurl, readBicepsCurlRig } from "./pose-biceps-curl";
 import { PRESS_PINS, pressActivation, type PressExercise } from "./press";
 import type { Phase } from "./squat";
 import { DOWN_SHARE, repDepthAt, repTimeAt } from "./tempo";
@@ -124,6 +125,8 @@ const SPECS = {
   incline: INCLINE_PRESS,
   shoulder: SHOULDER_PRESS,
   hammer: HAMMER_CURL,
+  bicepsCurl: BICEPS_CURL,
+  bicepsCurlBarbell: BICEPS_CURL,
   raise: LATERAL_RAISE,
   shrug: DUMBBELL_SHRUG,
   squat: DUMBBELL_SQUAT,
@@ -154,6 +157,7 @@ const SPECS = {
 };
 const REACH: Partial<Record<PressExercise, number>> = {
   raise: LATERAL_RAISE.cameraReach,
+  bicepsCurlBarbell: BICEPS_CURL.cameraReach,
   shrug: DUMBBELL_SHRUG.cameraReach,
   pulldown: LAT_PULLDOWN.cameraReach,
   pulldownNeutral: PULLDOWN_NEUTRAL.cameraReach,
@@ -219,6 +223,18 @@ type Lift = {
 function readLift(root: THREE.Object3D, exercise: PressExercise): Lift {
   enableShoulderCorrectives(root, false); // the single-arm pulldown turns it on as it poses
   enableArmTwist(root, false); // the pull-up turns it on as it reads its rig
+  enableForearmTwist(root, false); // the biceps curl turns it on as it reads its rig
+  if (exercise === "bicepsCurl" || exercise === "bicepsCurlBarbell") {
+    const tool = exercise === "bicepsCurl" ? "dumbbell" : "barbell";
+    const curl = readBicepsCurlRig(root, tool);
+    return {
+      rig: curl.curl.rig,
+      pose: (left: number, right: number) => poseBicepsCurl(curl, left, right),
+      biceps: (depth: number) => bicepsCurlBulge(tool, depth),
+      bench: null,
+      barbell: tool === "barbell",
+    };
+  }
   if (exercise === "hammer") {
     const curl = readCurlRig(root);
     return {
@@ -1052,14 +1068,17 @@ function PullUpRack({ y }: { y: number }) {
 }
 
 // A barbell with a plate on each end, held across the body; with `pad`, a foam pad round its middle.
+// `clear` lets the body show through the plates, where they would hide it from the side.
 function Barbell({
   inner,
   spec = UPRIGHT_ROW,
   pad,
+  clear = !!pad,
 }: {
   inner: React.RefObject<THREE.Group | null>;
   spec?: { barLength: number; plateRadius: number; plateWidth: number; plateAt: number };
   pad?: { radius: number; length: number };
+  clear?: boolean;
 }) {
   const { barLength, plateRadius, plateWidth, plateAt } = spec;
   return (
@@ -1082,9 +1101,9 @@ function Barbell({
             color="#3f4a4e"
             metalness={0.4}
             roughness={0.6}
-            transparent={!!pad}
-            opacity={pad ? 0.35 : 1}
-            depthWrite={!pad}
+            transparent={clear}
+            opacity={clear ? 0.35 : 1}
+            depthWrite={!clear}
           />
         </mesh>
       ))}
@@ -1619,7 +1638,7 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
               new THREE.Vector3(arm.sign * 0.06, 0.04, -0.02),
             ) // out beside the rowing elbow
           : worldPos(rig.l.lowerarm).add(
-              new THREE.Vector3(0.04, -0.03, exercise === "hammer" ? -0.09 : 0),
+              new THREE.Vector3(0.04, -0.03, exercise === "hammer" || exercise === "bicepsCurl" || exercise === "bicepsCurlBarbell" ? -0.09 : 0),
             ), // behind the elbow in a curl, clear of its crease
       dumbbell: legExt
         ? g.l.grip.clone().add(new THREE.Vector3(0.06, 0.06, 0)) // by the left handle
@@ -1702,6 +1721,7 @@ function Presser({ exercise, state, onPinMove, onFrame }: Props) {
       ) : lift.barbell ? (
         <Barbell
           inner={barbellRef}
+          clear={exercise === "bicepsCurlBarbell"} // the plates would hide the curling arm from the side
           {...(lift.thrust && {
             spec: HIP_THRUST,
             pad: { radius: HIP_THRUST.padRadius, length: HIP_THRUST.padLength },

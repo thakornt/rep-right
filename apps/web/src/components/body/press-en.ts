@@ -462,6 +462,40 @@ export const PRESS_CONTENT_EN: Record<PressExercise, PressContent> = {
       STOP_SHOULDER_ELBOW_WRIST,
     ],
   },
+  bicepsCurl: {
+    cues: {
+      feet: "Stand with your feet about hip-width apart, weight on your whole foot. Don't rock your body to help lift.",
+      back: "Stand tall, shoulders down and not rounded. Don't lean back or swing your body as you lift.",
+      elbow: "Push your elbows a little forward from the start, then keep them where they are as the only pivot. Lower until your arms are almost straight, without locking your elbows.",
+      dumbbell: "Palms facing forward the whole way, wrists straight. Lift until your forearms are nearly upright, stopping before they are, so your biceps keep working.",
+      core: "Brace your stomach lightly to keep your body still. Breathe out as you lift, and lower slowly as you breathe in. If you have to swing to lift it, the weight may be too heavy.",
+    },
+    top: "Curled up",
+    bottom: "Arms down",
+    rising: "Lifting",
+    notice: [
+      `${NOT_EXACT} how far your elbows bend can differ. You don't have to match the model exactly.`,
+      "Lift as far as your elbows stay in place and your wrists stay straight. That's the right range for you for now.",
+      "If you feel a sharp or unusual pain in your elbows, wrists or shoulders, stop right away and talk to a professional.",
+    ],
+  },
+  bicepsCurlBarbell: {
+    cues: {
+      feet: "Stand with your feet about hip-width apart, weight on your whole foot. Don't rock your body to help lift.",
+      back: "Stand tall. Don't rock or lean back to swing the bar up; it can hurt your back.",
+      elbow: "Keep your elbows by your sides, in the same place the whole time, as the only pivot. Don't push them forward as you lift. Lower until your arms are almost straight, without locking your elbows.",
+      dumbbell: "Hold the bar palms up, about shoulder-width apart, wrists straight. Bring the bar up to your chest.",
+      core: "Brace your stomach to keep your body still. Breathe out as you lift, and lower slowly as you breathe in.",
+    },
+    top: "Curled up",
+    bottom: "Arms down",
+    rising: "Lifting",
+    notice: [
+      `${NOT_EXACT} a comfortable grip width can differ. You don't have to match the model exactly.`,
+      "Lift as far as your elbows stay in place and your body stays still. If you have to rock to help, use less weight.",
+      "If you feel a sharp or unusual pain in your elbows, wrists or back, stop right away and talk to a professional.",
+    ],
+  },
   hammer: {
     cues: {
       feet: "Stand with feet about hip-width apart, weight on your whole foot, without rocking to help lift.",

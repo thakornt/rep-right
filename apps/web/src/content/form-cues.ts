@@ -388,6 +388,27 @@ export const UPRIGHT_ROW_TOOLS: { key: string; label: string; form: FormCues }[]
   } },
 ];
 
+// The biceps curl's two tools, from the owner's reference clips (2026-12-15): dumbbells, the elbows
+// a little forward and lifted one arm at a time or both together, or a bar curled up to the chest.
+export const BICEPS_CURL_TOOLS: { key: string; label: string; form: FormCues }[] = [
+  { key: "dumbbell", label: "ดัมเบล", form: {
+    cues: [
+      "ถือดัมเบลข้างละอัน หงายฝ่ามือไปข้างหน้า ดันศอกมาข้างหน้าเล็กน้อย",
+      "งอศอกยกขึ้น ศอกอยู่ที่เดิม หยุดก่อนแขนท่อนล่างตั้งตรง ยกพร้อมกันหรือสลับทีละข้างก็ได้",
+      "ลดลงช้า ๆ จนแขนเกือบตรง",
+    ],
+    mistakes: ["ศอกเลื่อนไปมาระหว่างยก หรือเหวี่ยงตัวช่วย", "ยกจนแขนท่อนล่างตั้งตรง หน้าแขนหยุดออกแรง", "ลดลงไม่สุดช่วง"],
+  } },
+  { key: "barbell", label: "บาร์เบล", form: {
+    cues: [
+      "จับบาร์หงายมือ กว้างประมาณช่วงไหล่ ศอกแนบข้างลำตัว",
+      "งอศอกยกบาร์ขึ้นถึงระดับอก ศอกอยู่ที่เดิม ตัวไม่โยก",
+      "ลดลงช้า ๆ จนแขนเกือบตรง",
+    ],
+    mistakes: ["โยกตัวหรือเอนหลังเหวี่ยงบาร์ขึ้น ทำให้ปวดหลังได้", "ดันศอกไปข้างหน้าตอนยก", "ลดลงไม่สุดช่วง"],
+  } },
+];
+
 // The leg curl's two machines: seated, on the leg extension's machine set the other way, or lying
 // face down on its own machine (owner, 2026-12-02).
 export const LEG_CURL_WAYS: { key: string; label: string; form: FormCues }[] = [

@@ -12,6 +12,8 @@ export const DOWN_SHARE: Record<PressExercise, number> = {
   incline: 1 - QUICK_UP,
   shoulder: 1 - QUICK_UP,
   hammer: 1 - QUICK_UP,
+  bicepsCurl: 1 - QUICK_UP, // lifted breathing out, lowered slowly breathing in
+  bicepsCurlBarbell: 1 - QUICK_UP,
   raise: 1 - QUICK_UP,
   shrug: 1 - QUICK_UP, // lifted breathing out, lowered slowly breathing in
   squat: 1 - QUICK_UP,

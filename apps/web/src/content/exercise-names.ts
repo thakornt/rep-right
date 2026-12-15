@@ -48,6 +48,7 @@ export const EXERCISE_NAMES: Record<string, ExerciseName> = {
  * The barbell squat and overhead press count: their first option (bar on the back, seated) has one.
  */
 export const HAS_3D = new Set([
+  "biceps-curl",
   "barbell-squat",
   "overhead-press",
   "overhead-triceps-extension",

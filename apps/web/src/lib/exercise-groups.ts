@@ -45,6 +45,7 @@ export const EQUIPMENT: [string, string][] = [
 
 // Exercises with a 3D viewer; keep in step with exercises/[slug]/exercise-detail.tsx.
 export const SLUGS_WITH_3D = new Set([
+  "biceps-curl",
   "barbell-squat",
   "incline-dumbbell-press",
   "overhead-press",
